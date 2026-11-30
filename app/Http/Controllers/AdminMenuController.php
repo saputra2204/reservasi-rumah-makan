@@ -11,6 +11,9 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Admin: kelola menu dan unggah gambar daftar menu.
+ */
 class AdminMenuController extends Controller
 {
     public function index(): View
@@ -23,14 +26,14 @@ class AdminMenuController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('internal.admin-menus.index', compact('menus'));
+        return view('admin.menu.daftar', compact('menus'));
     }
 
     public function create(): View
     {
         $this->admin();
 
-        return view('internal.admin-menus.create');
+        return view('admin.menu.tambah');
     }
 
     public function store(Request $request): RedirectResponse
@@ -76,7 +79,7 @@ class AdminMenuController extends Controller
         Menu::query()->create($validated);
 
         return redirect()
-            ->route('admin.menus.index')
+            ->route('admin.menu.index')
             ->with('success', 'Menu berhasil ditambahkan.');
     }
 
@@ -84,7 +87,7 @@ class AdminMenuController extends Controller
     {
         $this->admin();
 
-        return view('internal.admin-menus.edit', compact('menu'));
+        return view('admin.menu.ubah', compact('menu'));
     }
 
     public function update(Request $request, Menu $menu): RedirectResponse
@@ -138,7 +141,7 @@ class AdminMenuController extends Controller
         $menu->update($validated);
 
         return redirect()
-            ->route('admin.menus.index')
+            ->route('admin.menu.index')
             ->with('success', 'Menu berhasil diperbarui.');
     }
 
@@ -151,7 +154,7 @@ class AdminMenuController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.menus.index')
+            ->route('admin.menu.index')
             ->with('success', 'Status ketersediaan menu berhasil diperbarui.');
     }
 

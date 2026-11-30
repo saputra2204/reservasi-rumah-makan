@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Admin: kelola promo.
+ */
 class AdminPromoController extends Controller
 {
     public function index(): View
@@ -21,14 +24,14 @@ class AdminPromoController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('internal.admin-promos.index', compact('promos'));
+        return view('admin.promo.daftar', compact('promos'));
     }
 
     public function create(): View
     {
         $this->admin();
 
-        return view('internal.admin-promos.create');
+        return view('admin.promo.tambah');
     }
 
     public function store(Request $request): RedirectResponse
@@ -40,7 +43,7 @@ class AdminPromoController extends Controller
         Promo::query()->create($validated);
 
         return redirect()
-            ->route('admin.promos.index')
+            ->route('admin.promo.index')
             ->with('success', 'Promo berhasil ditambahkan.');
     }
 
@@ -48,7 +51,7 @@ class AdminPromoController extends Controller
     {
         $this->admin();
 
-        return view('internal.admin-promos.edit', compact('promo'));
+        return view('admin.promo.ubah', compact('promo'));
     }
 
     public function update(Request $request, Promo $promo): RedirectResponse
@@ -60,7 +63,7 @@ class AdminPromoController extends Controller
         $promo->update($validated);
 
         return redirect()
-            ->route('admin.promos.index')
+            ->route('admin.promo.index')
             ->with('success', 'Promo berhasil diperbarui.');
     }
 
@@ -73,7 +76,7 @@ class AdminPromoController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.promos.index')
+            ->route('admin.promo.index')
             ->with('success', 'Status promo berhasil diperbarui.');
     }
 

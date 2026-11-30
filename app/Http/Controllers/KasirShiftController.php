@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Kasir: tutup shift harian dan stok harian.
+ */
 class KasirShiftController extends Controller
 {
     public function index(Request $request)
@@ -38,7 +41,7 @@ class KasirShiftController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('internal.kasir-tutup-shift.index', compact(
+        return view('kasir.tutup-shift.daftar', compact(
             'tanggal',
             'shift',
             'bahanBaku'

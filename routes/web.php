@@ -1,23 +1,21 @@
 <?php
 
 use App\Http\Controllers\AdminBahanBakuController;
-use App\Http\Controllers\AdminCashierController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminKasirController;
+use App\Http\Controllers\AdminLaporanController;
+use App\Http\Controllers\AdminMejaController;
 use App\Http\Controllers\AdminMenuController;
+use App\Http\Controllers\AdminPengaturanController;
 use App\Http\Controllers\AdminPromoController;
-use App\Http\Controllers\AdminReportController;
-use App\Http\Controllers\AdminRestaurantSettingController;
-use App\Http\Controllers\AdminTableController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\KasirManualReservationController;
+use App\Http\Controllers\AutentikasiController;
+use App\Http\Controllers\HalamanPublikController;
 use App\Http\Controllers\KasirRefundController;
-use App\Http\Controllers\KasirReservationController;
+use App\Http\Controllers\KasirReservasiController;
+use App\Http\Controllers\KasirReservasiManualController;
 use App\Http\Controllers\KasirShiftController;
-use App\Http\Controllers\MidtransPaymentController;
-use App\Http\Controllers\PublicReservationController;
-use App\Models\User;
-use App\Models\Reservation;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\PembayaranMidtransController;
+use App\Http\Controllers\ReservasiPublikController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -29,73 +27,73 @@ use Illuminate\Support\Facades\Route;
 
 Route::get(
     '/',
-    [HomeController::class, 'index']
+    [HalamanPublikController::class, 'index']
 )->name('home');
 
 Route::get(
     '/menu',
-    [HomeController::class, 'menu']
+    [HalamanPublikController::class, 'menu']
 )->name('menu');
 
 Route::get(
     '/galeri',
-    [HomeController::class, 'galeri']
+    [HalamanPublikController::class, 'galeri']
 )->name('galeri');
 
 Route::get(
     '/reservasi',
-    [HomeController::class, 'reservasi']
+    [ReservasiPublikController::class, 'formulir']
 )->name('reservasi');
 
 Route::post(
     '/reservasi',
-    [PublicReservationController::class, 'store']
+    [ReservasiPublikController::class, 'store']
 )->name('reservasi.store');
 
 Route::post(
     '/reservasi/{reservation:reservation_code}/payment/sync',
-    [MidtransPaymentController::class, 'sync']
+    [PembayaranMidtransController::class, 'sync']
 )->middleware('signed:relative')
-    ->name('reservasi.payment.sync');
+    ->name('reservasi.pembayaran.sinkron');
 
 Route::get(
     '/reservasi/{reservation:reservation_code}/payment/status',
-    [MidtransPaymentController::class, 'status']
+    [PembayaranMidtransController::class, 'status']
 )->middleware('signed:relative')
-    ->name('reservasi.payment.status');
+    ->name('reservasi.pembayaran.status');
 
 Route::post(
     '/reservasi/{reservation:reservation_code}/payment/settlement',
-    [PublicReservationController::class, 'createMidtransSettlement']
+    [ReservasiPublikController::class, 'createMidtransSettlement']
 )->middleware('signed:relative')
-    ->name('reservasi.payment.settlement');
+    ->name('reservasi.pembayaran.pelunasan');
 
 Route::get(
     '/reservasi/{reservation:reservation_code}',
-    [PublicReservationController::class, 'show']
+    [ReservasiPublikController::class, 'show']
 )->middleware('signed:relative')
-    ->name('reservasi.show');
+    ->name('reservasi.detail');
 
 Route::post(
     '/midtrans/notification',
-    [MidtransPaymentController::class, 'notification']
+    [PembayaranMidtransController::class, 'notification']
 )->name('midtrans.notification');
 
 Route::get(
     '/kontak',
-    [HomeController::class, 'kontak']
+    [HalamanPublikController::class, 'kontak']
 )->name('kontak');
 
 Route::get(
     '/pesan',
-    [HomeController::class, 'pesan']
-)->name('pesan');
+    [HalamanPublikController::class, 'pesan']
+)->name('kirim-pesan');
 
 Route::post(
     '/pesan',
-    [HomeController::class, 'pesanStore']
+    [HalamanPublikController::class, 'pesanStore']
 )->middleware('throttle:6,1')
-    ->name('pesan.store');
+    ->name('kirim-pesan.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -106,12 +104,12 @@ Route::post(
 Route::middleware('guest')->group(function () {
     Route::get(
         '/masuk',
-        [AuthController::class, 'showLoginForm']
+        [AutentikasiController::class, 'showLoginForm']
     )->name('login');
 
     Route::post(
         '/masuk',
-        [AuthController::class, 'login']
+        [AutentikasiController::class, 'login']
     )->name('login.process');
 });
 
@@ -132,7 +130,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post(
         '/keluar',
-        [AuthController::class, 'logout']
+        [AutentikasiController::class, 'logout']
     )->name('logout');
 
 
@@ -142,37 +140,10 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/admin', function () {
-        $user = Auth::user();
-
-        abort_unless(
-            $user && $user->role === User::ROLE_ADMIN,
-            403
-        );
-
-            $today = now('Asia/Jakarta')->toDateString();
-
-            $transactions = Reservation::query()
-                ->whereDate('reservation_date', $today)
-                ->with([
-                    'restaurantTables:id,table_number,capacity',
-                    'items:id,reservation_id,menu_name,quantity',
-                ])
-                ->orderBy('reservation_time')
-                ->get();
-
-            $revenueToday = $transactions
-                ->whereIn('status', [
-                    Reservation::STATUS_ACCEPTED,
-                    Reservation::STATUS_COMPLETED,
-                ])
-                ->sum('paid_amount');
-
-        return view(
-            'internal.admin-dashboard',
-            compact('transactions', 'revenueToday')
-        );
-    })->name('admin.dashboard');
+    Route::get(
+        '/admin',
+        [AdminDashboardController::class, 'index']
+    )->name('admin.dashboard');
 
 
     /*
@@ -184,32 +155,32 @@ Route::middleware('auth')->group(function () {
     Route::get(
         '/admin/menu',
         [AdminMenuController::class, 'index']
-    )->name('admin.menus.index');
+    )->name('admin.menu.index');
 
     Route::get(
         '/admin/menu/tambah',
         [AdminMenuController::class, 'create']
-    )->name('admin.menus.create');
+    )->name('admin.menu.create');
 
     Route::post(
         '/admin/menu',
         [AdminMenuController::class, 'store']
-    )->name('admin.menus.store');
+    )->name('admin.menu.store');
 
     Route::get(
         '/admin/menu/{menu}/edit',
         [AdminMenuController::class, 'edit']
-    )->name('admin.menus.edit');
+    )->name('admin.menu.edit');
 
     Route::put(
         '/admin/menu/{menu}',
         [AdminMenuController::class, 'update']
-    )->name('admin.menus.update');
+    )->name('admin.menu.update');
 
     Route::patch(
         '/admin/menu/{menu}/toggle',
         [AdminMenuController::class, 'toggleAvailability']
-    )->name('admin.menus.toggle');
+    )->name('admin.menu.toggle');
 
 
     /*
@@ -220,28 +191,28 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/admin/meja',
-        [AdminTableController::class, 'index']
-    )->name('admin.tables.index');
+        [AdminMejaController::class, 'index']
+    )->name('admin.meja.index');
 
     Route::get(
         '/admin/meja/tambah',
-        [AdminTableController::class, 'create']
-    )->name('admin.tables.create');
+        [AdminMejaController::class, 'create']
+    )->name('admin.meja.create');
 
     Route::post(
         '/admin/meja',
-        [AdminTableController::class, 'store']
-    )->name('admin.tables.store');
+        [AdminMejaController::class, 'store']
+    )->name('admin.meja.store');
 
     Route::get(
         '/admin/meja/{restaurantTable}/edit',
-        [AdminTableController::class, 'edit']
-    )->name('admin.tables.edit');
+        [AdminMejaController::class, 'edit']
+    )->name('admin.meja.edit');
 
     Route::put(
         '/admin/meja/{restaurantTable}',
-        [AdminTableController::class, 'update']
-    )->name('admin.tables.update');
+        [AdminMejaController::class, 'update']
+    )->name('admin.meja.update');
 
 
     /*
@@ -253,32 +224,32 @@ Route::middleware('auth')->group(function () {
     Route::get(
         '/admin/promo',
         [AdminPromoController::class, 'index']
-    )->name('admin.promos.index');
+    )->name('admin.promo.index');
 
     Route::get(
         '/admin/promo/tambah',
         [AdminPromoController::class, 'create']
-    )->name('admin.promos.create');
+    )->name('admin.promo.create');
 
     Route::post(
         '/admin/promo',
         [AdminPromoController::class, 'store']
-    )->name('admin.promos.store');
+    )->name('admin.promo.store');
 
     Route::get(
         '/admin/promo/{promo}/edit',
         [AdminPromoController::class, 'edit']
-    )->name('admin.promos.edit');
+    )->name('admin.promo.edit');
 
     Route::put(
         '/admin/promo/{promo}',
         [AdminPromoController::class, 'update']
-    )->name('admin.promos.update');
+    )->name('admin.promo.update');
 
     Route::patch(
         '/admin/promo/{promo}/toggle',
         [AdminPromoController::class, 'toggleActive']
-    )->name('admin.promos.toggle');
+    )->name('admin.promo.toggle');
 
 
     /*
@@ -289,33 +260,33 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/admin/kasir',
-        [AdminCashierController::class, 'index']
-    )->name('admin.cashiers.index');
+        [AdminKasirController::class, 'index']
+    )->name('admin.kasir.index');
 
     Route::get(
         '/admin/kasir/tambah',
-        [AdminCashierController::class, 'create']
-    )->name('admin.cashiers.create');
+        [AdminKasirController::class, 'create']
+    )->name('admin.kasir.create');
 
     Route::post(
         '/admin/kasir',
-        [AdminCashierController::class, 'store']
-    )->name('admin.cashiers.store');
+        [AdminKasirController::class, 'store']
+    )->name('admin.kasir.store');
 
     Route::get(
         '/admin/kasir/{cashier}/edit',
-        [AdminCashierController::class, 'edit']
-    )->name('admin.cashiers.edit');
+        [AdminKasirController::class, 'edit']
+    )->name('admin.kasir.edit');
 
     Route::put(
         '/admin/kasir/{cashier}',
-        [AdminCashierController::class, 'update']
-    )->name('admin.cashiers.update');
+        [AdminKasirController::class, 'update']
+    )->name('admin.kasir.update');
 
     Route::patch(
         '/admin/kasir/{cashier}/toggle',
-        [AdminCashierController::class, 'toggleActive']
-    )->name('admin.cashiers.toggle');
+        [AdminKasirController::class, 'toggleActive']
+    )->name('admin.kasir.toggle');
 
 
     /*
@@ -347,7 +318,7 @@ Route::middleware('auth')->group(function () {
     Route::post(
         '/admin/bahan-baku/{bahanBaku}/stok',
         [AdminBahanBakuController::class, 'updateStock']
-    )->name('admin.bahan-baku.stock');
+    )->name('admin.bahan-baku.stok');
 
     Route::patch(
         '/admin/bahan-baku/{bahanBaku}/status',
@@ -363,13 +334,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/admin/laporan',
-        [AdminReportController::class, 'index']
-    )->name('admin.reports.index');
+        [AdminLaporanController::class, 'index']
+    )->name('admin.laporan.index');
 
     Route::get(
         '/admin/laporan/cetak',
-        [AdminReportController::class, 'printable']
-    )->name('admin.reports.print');
+        [AdminLaporanController::class, 'printable']
+    )->name('admin.laporan.cetak');
 
 
     /*
@@ -380,18 +351,18 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/admin/pengaturan',
-        [AdminRestaurantSettingController::class, 'edit']
-    )->name('admin.settings.edit');
+        [AdminPengaturanController::class, 'edit']
+    )->name('admin.pengaturan.edit');
 
     Route::put(
         '/admin/pengaturan',
-        [AdminRestaurantSettingController::class, 'update']
-    )->name('admin.settings.update');
+        [AdminPengaturanController::class, 'update']
+    )->name('admin.pengaturan.update');
 
     Route::post(
         '/admin/pengaturan/daftar-menu',
-        [AdminRestaurantSettingController::class, 'updateMenuList']
-    )->name('admin.settings.menu-list');
+        [AdminPengaturanController::class, 'updateMenuList']
+    )->name('admin.pengaturan.daftar-menu');
 
     /*
     |--------------------------------------------------------------------------
@@ -401,7 +372,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/kasir',
-        [KasirReservationController::class, 'index']
+        [KasirReservasiController::class, 'index']
     )->name('kasir.dashboard');
 
 
@@ -413,17 +384,17 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/kasir/reservasi-manual',
-        [KasirManualReservationController::class, 'create']
-    )->name('kasir.manual-reservations.create');
+        [KasirReservasiManualController::class, 'create']
+    )->name('kasir.reservasi-manual.create');
 
     Route::post(
         '/kasir/reservasi-manual',
-        [KasirManualReservationController::class, 'store']
-    )->name('kasir.manual-reservations.store');
+        [KasirReservasiManualController::class, 'store']
+    )->name('kasir.reservasi-manual.store');
     Route::post(
         '/kasir/meja/{restaurantTable}/tersedia',
-        [KasirManualReservationController::class, 'releaseTable']
-    )->name('kasir.tables.release');
+        [KasirReservasiManualController::class, 'releaseTable']
+    )->name('kasir.meja.bebaskan');
 
 
     /*
@@ -434,23 +405,23 @@ Route::middleware('auth')->group(function () {
 
     Route::get(
         '/kasir/reservasi/{reservation:reservation_code}',
-        [KasirReservationController::class, 'show']
-    )->name('kasir.reservations.show');
+        [KasirReservasiController::class, 'show']
+    )->name('kasir.reservasi.detail');
 
     Route::get(
         '/kasir/reservasi/{reservation:reservation_code}/struk',
-        [KasirReservationController::class, 'receipt']
-    )->name('kasir.reservations.receipt');
+        [KasirReservasiController::class, 'receipt']
+    )->name('kasir.reservasi.struk');
 
     Route::post(
         '/kasir/reservasi/{reservation:reservation_code}/pelunasan',
-        [KasirReservationController::class, 'settle']
-    )->name('kasir.reservations.settle');
+        [KasirReservasiController::class, 'settle']
+    )->name('kasir.reservasi.pelunasan');
 
     Route::post(
         '/kasir/reservasi/{reservation:reservation_code}/batalkan',
-        [KasirReservationController::class, 'cancel']
-    )->name('kasir.reservations.cancel');
+        [KasirReservasiController::class, 'cancel']
+    )->name('kasir.reservasi.batalkan');
 
 
     /*
@@ -462,7 +433,7 @@ Route::middleware('auth')->group(function () {
     Route::post(
         '/kasir/reservasi/{reservation:reservation_code}/refund/{paymentRefund}/selesai',
         [KasirRefundController::class, 'complete']
-    )->name('kasir.refunds.complete');
+    )->name('kasir.refund.selesai');
 
 
     /*

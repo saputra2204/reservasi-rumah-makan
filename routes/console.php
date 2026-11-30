@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\MidtransService;
-use App\Services\MidtransRefundService;
+use App\Services\PembayaranMidtrans;
+use App\Services\RefundMidtrans;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -14,7 +14,7 @@ Artisan::command('inspire', function () {
 
 Schedule::call(
     fn() =>
-    app(MidtransService::class)
+    app(PembayaranMidtrans::class)
         ->expireOverdue()
 )
     ->name('expire-midtrans-payments')
@@ -22,7 +22,7 @@ Schedule::call(
     ->withoutOverlapping();
 
 Schedule::call(
-    fn() => app(MidtransService::class)
+    fn() => app(PembayaranMidtrans::class)
         ->cancelPendingForCancelledReservations()
 )
     ->name('cancel-midtrans-for-cancelled-reservations')
@@ -30,7 +30,7 @@ Schedule::call(
     ->withoutOverlapping();
 
 Schedule::call(
-    fn() => app(MidtransRefundService::class)
+    fn() => app(RefundMidtrans::class)
         ->processOutstanding()
 )
     ->name('process-midtrans-refunds')

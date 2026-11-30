@@ -13,13 +13,16 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Admin: kelola bahan baku dan stok.
+ */
 class AdminBahanBakuController extends Controller
 {
     public function index(): View
     {
         $this->admin();
 
-        return view('internal.admin-bahan-baku.index');
+        return view('admin.bahan-baku.daftar');
     }
 
     public function data(Request $request): JsonResponse

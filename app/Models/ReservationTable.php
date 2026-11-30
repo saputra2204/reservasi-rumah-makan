@@ -18,7 +18,15 @@ class ReservationTable extends Model
     protected $fillable = [
         'reservation_id',
         'restaurant_table_id',
+        'released_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'released_at' => 'datetime',
+        ];
+    }
 
     public function reservation(): BelongsTo
     {

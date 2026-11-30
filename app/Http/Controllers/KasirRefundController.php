@@ -5,20 +5,23 @@ namespace App\Http\Controllers;
 use App\Models\PaymentRefund;
 use App\Models\Reservation;
 use App\Models\User;
-use App\Services\ManualRefundCompletionService;
+use App\Services\PenyelesaianRefundManual;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use Throwable;
 
+/**
+ * Kasir: menyelesaikan refund manual.
+ */
 class KasirRefundController extends Controller
 {
     public function complete(
         Request $request,
         Reservation $reservation,
         PaymentRefund $paymentRefund,
-        ManualRefundCompletionService $completionService
+        PenyelesaianRefundManual $completionService
     ): RedirectResponse {
         $cashier = $this->cashier();
 
@@ -58,7 +61,7 @@ class KasirRefundController extends Controller
         }
 
         return redirect()
-            ->route('kasir.reservations.show', $reservation)
+            ->route('kasir.reservasi.detail', $reservation)
             ->with('success', 'Refund manual berhasil dikonfirmasi.');
     }
 
