@@ -33,7 +33,7 @@ class KetersediaanMejaTest extends TestCase
         $table = $this->table();
 
         // Pelanggan mulai 18:00, sekarang 20:00 (sudah 120 menit), belum dibebaskan.
-        $this->reservation($table, '18:00');
+        $this->reservation($table, '18:20');
 
         $available = app(PengecekKetersediaanMeja::class)
             ->availableTablesForSlot('2026-11-30', '20:00');
@@ -44,7 +44,7 @@ class KetersediaanMejaTest extends TestCase
     public function test_table_is_free_after_cashier_releases_it(): void
     {
         $table = $this->table();
-        $this->reservation($table, '18:00');
+        $this->reservation($table, '18:20');
 
         $checker = app(PengecekKetersediaanMeja::class);
 
@@ -99,7 +99,7 @@ class KetersediaanMejaTest extends TestCase
         $occupied = $this->table(1);
         $upcoming = $this->table(2);
 
-        $this->reservation($occupied, '18:00', 'MYCI-20261130-0001');
+        $this->reservation($occupied, '18:20', 'MYCI-20261130-0001');
         $this->reservation($upcoming, '20:45', 'MYCI-20261130-0002');
 
         $info = app(PengecekKetersediaanMeja::class)
@@ -109,6 +109,61 @@ class KetersediaanMejaTest extends TestCase
         $this->assertTrue($info[$occupied->id]['overtime']);
         $this->assertSame('upcoming', $info[$upcoming->id]['state']);
         $this->assertSame('20:45', $info[$upcoming->id]['time']);
+    }
+
+    public function test_alert_when_reservation_is_soon_but_table_is_still_used(): void
+    {
+        $table = $this->table();
+
+        $this->reservation($table, '19:00', 'MYCI-20261130-0001');
+        $this->reservation($table, '20:15', 'MYCI-20261130-0002');
+
+        $alerts = app(PengecekKetersediaanMeja::class)->tableAlerts();
+
+        $this->assertCount(1, $alerts);
+        $this->assertSame('konflik', $alerts[0]['type']);
+        $this->assertStringContainsString('MYCI-20261130-0002', $alerts[0]['message']);
+    }
+
+    public function test_alert_for_table_used_beyond_estimate(): void
+    {
+        $table = $this->table();
+        $this->reservation($table, '18:20');
+
+        $alerts = app(PengecekKetersediaanMeja::class)->tableAlerts();
+
+        $this->assertCount(1, $alerts);
+        $this->assertSame('melebihi', $alerts[0]['type']);
+    }
+
+    public function test_no_alert_after_cashier_releases_table(): void
+    {
+        $table = $this->table();
+        $this->reservation($table, '18:20');
+
+        $checker = app(PengecekKetersediaanMeja::class);
+        $checker->release($table);
+
+        $this->assertCount(0, $checker->tableAlerts());
+    }
+
+    public function test_table_in_use_now_can_still_be_booked_after_estimate(): void
+    {
+        $table = $this->table();
+
+        // Transaksi mulai 20:00 (sekarang). Reservasi jam 21:45 masih boleh.
+        $this->reservation($table, '20:00');
+
+        $available = app(PengecekKetersediaanMeja::class)
+            ->availableTablesForSlot('2026-11-30', '21:45');
+
+        $this->assertTrue($available->contains('id', $table->id));
+
+        // Tetapi jam 20:30 (masih dalam estimasi) tidak boleh.
+        $blocked = app(PengecekKetersediaanMeja::class)
+            ->availableTablesForSlot('2026-11-30', '20:30');
+
+        $this->assertFalse($blocked->contains('id', $table->id));
     }
 
     private function table(int $number = 1): RestaurantTable

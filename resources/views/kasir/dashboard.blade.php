@@ -79,6 +79,28 @@
             </div>
         </div>
 
+        @if (($tableAlerts ?? collect())->isNotEmpty())
+            <div class="reservation-form-card mb-4">
+                <h5 class="mb-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Perhatian Meja
+                </h5>
+
+                @foreach ($tableAlerts as $alert)
+                    <div class="alert {{ $alert['type'] === 'konflik' ? 'alert-danger' : 'alert-warning' }} mb-2">
+                        {{ $alert['message'] }}
+                    </div>
+                @endforeach
+
+                <a
+                    href="{{ route('kasir.reservasi-manual.create', ['mode' => 'walk_in']) }}"
+                    class="btn btn-sm btn-myci-outline mt-2"
+                >
+                    Buka daftar meja
+                </a>
+            </div>
+        @endif
+
         @php
             $sections = [
                 [

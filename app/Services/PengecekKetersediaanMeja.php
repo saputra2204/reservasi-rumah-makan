@@ -25,7 +25,7 @@ class PengecekKetersediaanMeja
      * Batas aman meja dianggap masih dipakai jika Kasir lupa menekan
      * "Meja Tersedia". Setelah batas ini meja bebas otomatis.
      */
-    public const MAX_OCCUPANCY_MINUTES = 180;
+    public const MAX_OCCUPANCY_MINUTES = 120;
 
     public function check(
         array $tableIds,
@@ -224,10 +224,11 @@ class PengecekKetersediaanMeja
     /**
      * Meja dianggap terpakai sampai kapan.
      *
-     * Jadwal yang belum dimulai memakai estimasi (90 menit).
-     * Jadwal yang sudah dimulai dan belum dibebaskan Kasir tetap
-     * dianggap terpakai sampai batas aman (180 menit), sehingga
-     * pelanggan yang makan lebih lama tidak kehilangan mejanya.
+     * Selama masih dalam estimasi (90 menit), meja terpakai sampai
+     * akhir estimasi. Jika transaksi sudah melewati estimasi dan Kasir
+     * belum membebaskan meja, meja tetap dianggap terpakai sampai batas
+     * aman (180 menit), sehingga pelanggan yang makan lebih lama tidak
+     * kehilangan mejanya.
      */
     private function occupiedUntil(Carbon $start): Carbon
     {
@@ -235,7 +236,7 @@ class PengecekKetersediaanMeja
             ->copy()
             ->addMinutes(self::RESERVATION_DURATION_MINUTES);
 
-        if ($start->lte(now())) {
+        if ($end->lte(now())) {
             $hold = $start
                 ->copy()
                 ->addMinutes(self::MAX_OCCUPANCY_MINUTES);
@@ -342,6 +343,119 @@ class PengecekKetersediaanMeja
         }
 
         return $result;
+    }
+
+    /**
+     * Peringatan untuk dashboard Kasir.
+     *
+     * - konflik: ada reservasi yang akan dimulai dalam $leadMinutes menit
+     *   (atau sudah dimulai), tetapi meja masih dipakai transaksi sebelumnya.
+     * - melebihi: meja dipakai lebih lama dari estimasi.
+     *
+     * @return Collection<int, array{type: string, table: string, message: string}>
+     */
+    public function tableAlerts(int $leadMinutes = 30): Collection
+    {
+        $now = now();
+        $today = $now->toDateString();
+
+        $reservations = Reservation::query()
+            ->blocking()
+            ->whereDate('reservation_date', $today)
+            ->whereHas(
+                'restaurantTables',
+                fn($query) =>
+                $query->whereNull('reservation_tables.released_at')
+            )
+            ->with([
+                'restaurantTables' =>
+                fn($query) =>
+                $query->whereNull('reservation_tables.released_at'),
+            ])
+            ->get();
+
+        $byTable = [];
+
+        foreach ($reservations as $reservation) {
+            $start = $this->reservationStart($reservation, $today);
+
+            foreach ($reservation->restaurantTables as $table) {
+                $byTable[$table->id]['table'] = $table;
+                $byTable[$table->id]['items'][] = [
+                    'reservation' => $reservation,
+                    'start' => $start,
+                    'end' => $this->occupiedUntil($start),
+                ];
+            }
+        }
+
+        $alerts = collect();
+
+        foreach ($byTable as $entry) {
+            $items = collect($entry['items'])->sortBy(
+                fn($item) => $item['start']->timestamp
+            )->values();
+
+            $current = $items->first(
+                fn($item) =>
+                $item['start']->lte($now) && $item['end']->gt($now)
+            );
+
+            if (! $current) {
+                continue;
+            }
+
+            $next = $items->first(
+                fn($item) =>
+                $item['reservation']->id !== $current['reservation']->id
+                    && $item['start']->lt(
+                        $now->copy()->addMinutes($leadMinutes)
+                    )
+                    && $item['end']->gt($now)
+            );
+
+            $name = $entry['table']->displayName();
+
+            if ($next) {
+                $alerts->push([
+                    'type' => 'konflik',
+                    'table' => $name,
+                    'message' => $name
+                        . ' masih dipakai sejak '
+                        . $current['start']->format('H:i')
+                        . ', padahal reservasi '
+                        . $next['reservation']->reservation_code
+                        . ' ('
+                        . $next['reservation']->customer_name
+                        . ') jam '
+                        . $next['start']->format('H:i')
+                        . '. Minta tamu menyelesaikan, atau siapkan meja lain.',
+                ]);
+
+                continue;
+            }
+
+            $limit = $current['start']->copy()->addMinutes(
+                self::RESERVATION_DURATION_MINUTES
+            );
+
+            if ($now->gt($limit)) {
+                $alerts->push([
+                    'type' => 'melebihi',
+                    'table' => $name,
+                    'message' => $name
+                        . ' dipakai sejak '
+                        . $current['start']->format('H:i')
+                        . ' ('
+                        . $current['start']->diffInMinutes($now)
+                        . ' menit), melebihi estimasi '
+                        . self::RESERVATION_DURATION_MINUTES
+                        . ' menit. Jika tamu sudah pergi, tekan Meja Tersedia.',
+                ]);
+            }
+        }
+
+        return $alerts->values();
     }
 
     /**

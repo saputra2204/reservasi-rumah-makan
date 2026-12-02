@@ -10,6 +10,7 @@ use App\Services\RefundMidtrans;
 use App\Services\PembayaranMidtrans;
 use App\Services\PembatalanReservasi;
 use App\Services\PelunasanReservasi;
+use App\Services\PengecekKetersediaanMeja;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ use Throwable;
  */
 class KasirReservasiController extends Controller
 {
-    public function index(): View
+    public function index(PengecekKetersediaanMeja $tableAvailabilityChecker): View
     {
         $this->kasir();
 
@@ -165,13 +166,16 @@ class KasirReservasiController extends Controller
                 ->count(),
         ];
 
+        $tableAlerts = $tableAvailabilityChecker->tableAlerts();
+
         return view(
             'kasir.dashboard',
             compact(
                 'reservations',
                 'walkIns',
                 'reservationList',
-                'reservationStats'
+                'reservationStats',
+                'tableAlerts'
             )
         );
     }
