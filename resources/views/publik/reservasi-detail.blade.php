@@ -275,6 +275,8 @@
                     </li>
                 </ul>
 
+                @include('publi.rincian-reservasi')
+
                 @if ($payment)
                     <div class="text-center mb-4">
                         <p class="text-muted mb-2">
@@ -369,6 +371,8 @@
                 <p>
                     Reservasi telah dibayar lunas.
                 </p>
+
+                @include('publik.rincian-reservasi')
 
                 <div class="pay-total my-4">
                     {{ $reservation->reservation_code }}
