@@ -40,4 +40,9 @@
             <strong>{{ $reservation->formattedTotalAmount() }}</strong>
         </li>
     </ul>
+
+    <p class="text-muted small mb-0 mt-3">
+        Simpan halaman ini (screenshoot) sebagai bukti reservasi dan tunjukan pada kasir saat tiba.
+    </p>
+
 </div>
