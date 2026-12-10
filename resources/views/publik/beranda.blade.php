@@ -242,7 +242,7 @@ $myciWhatsappNumber = '6282335952330';
                     </p>
 
                     <p class="fs-5 fw-bold mb-3">
-                        Jl. Pattimura, Air Saga, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411
+                        Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411
                     </p>
 
                     <p class="fs-6 fw-bold mb-4">
@@ -260,7 +260,7 @@ $myciWhatsappNumber = '6282335952330';
                 <div class="location-card h-100 overflow-hidden">
                     <div class="map-box">
                         <iframe
-                            src="https://maps.google.com/maps?q=-2.718714,107.630107&z=17&output=embed"
+                            src="https://www.google.com/maps?q=-2.7359355,107.644299&z=17&output=embed"
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
                         </iframe>

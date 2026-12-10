@@ -76,12 +76,12 @@
                             <span class="input-group-text">Rp</span>
 
                             <input
-                                type="number"
+                                type="text"
+                                inputmode="numeric"
+                                data-rupiah
                                 id="minimum_dp_amount"
                                 name="minimum_dp_amount"
                                 class="form-control"
-                                min="0"
-                                step="1"
                                 required
                                 value="{{ old('minimum_dp_amount', (float) $setting->minimum_dp_amount) }}">
                         </div>

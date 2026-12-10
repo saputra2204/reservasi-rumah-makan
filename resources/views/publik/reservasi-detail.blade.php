@@ -146,9 +146,9 @@
                         </div>
 
                         <div class="alert alert-warning mt-4 mb-0">
-                            Jika tidak dibayar dalam
+                            Jika tidak dilakukan pembayaran dalam
                             {{ $reservation->payment_timeout_minutes_snapshot }} menit,
-                            reservasi kedaluwarsa dan meja kembali tersedia.
+                            reservasi akan kedaluwarsa dan meja kembali tersedia.
                         </div>
 
                     </div>

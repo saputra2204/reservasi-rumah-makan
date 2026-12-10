@@ -77,12 +77,12 @@
                         </label>
 
                         <input
-                            type="number"
+                            type="text"
+                            inputmode="numeric"
+                            data-rupiah
                             id="price"
                             name="price"
                             class="form-control"
-                            min="0"
-                            step="1"
                             value="{{ old('price') }}">
                     </div>
 

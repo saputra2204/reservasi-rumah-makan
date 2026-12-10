@@ -40,7 +40,7 @@
                 <h6 class="mb-3">Kontak</h6>
 
                 <p class="mb-2">
-                    Jl. Air Saga, Tanjungpandan, Sumatera Selatan, Indonesia 33411
+                    Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411
                 </p>
 
                 <p class="mb-2">

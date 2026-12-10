@@ -8,7 +8,7 @@
 @php
 $myciPhoneDisplay = '0823-3595-2330';
 $myciWhatsappNumber = '6282335952330';
-$myciAddress = 'Jl. Pattimura, Air Saga, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411';;
+$myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411';;
 @endphp
 
 <section class="section-padding contact-section">
@@ -81,36 +81,39 @@ $myciAddress = 'Jl. Pattimura, Air Saga, Kec. Tj. Pandan, Kabupaten Belitung, Ke
 
         <div class="row g-4 align-items-stretch mb-5">
             <div class="col-lg-5">
-                <div class="about-card h-100">
-                    <span class="hero-badge mb-3">
-                        <i class="bi bi-shop"></i>
-                        Lokasi Kedai
-                    </span>
+                <div class="about-card h-100 d-flex flex-column justify-content-center">
+                    <div>
+                        <span class="hero-badge mb-3">
+                            <i class="bi bi-shop"></i>
+                            Lokasi Kedai
+                        </span>
+                    </div>
 
                     <h2 class="section-title mb-3">
                         Datang langsung ke MYCI.
                     </h2>
 
-                    <p class="text-muted mb-3">
-                        Pelanggan dapat datang langsung ke kedai. Untuk pengalaman yang lebih tertata,
-                        lakukan reservasi terlebih dahulu agar meja dan pesanan menu bisa dipersiapkan.
+                    <p class="fw-bold mb-2">
+                        <i class="bi bi-geo-alt me-2"></i>{{ $myciAddress }}
                     </p>
 
                     <p class="fw-bold mb-4">
-                        {{ $myciAddress }}
+                        <i class="bi bi-telephone me-2"></i>{{ $myciPhoneDisplay }}
                     </p>
 
-                    <a href="{{ route('reservasi') }}" class="btn btn-myci-primary">
-                        <i class="bi bi-calendar2-check me-2"></i>
-                        Reservasi Sekarang
-                    </a>
+                    <div>
+                        <a href="{{ route('reservasi') }}" class="btn btn-myci-primary">
+                            <i class="bi bi-calendar2-check me-2"></i>
+                            Reservasi Sekarang
+                        </a>
+                    </div>
                 </div>
             </div>
 
             <div class="col-lg-7">
                 <div class="contact-map-wrapper h-100">
                     <iframe
-                        src="https://maps.google.com/maps?q=-2.718714,107.630107&z=17&output=embed"
+                        src="https://www.google.com/maps?q=-2.7359355,107.644299&z=17&output=embed"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade">
                     </iframe>

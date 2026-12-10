@@ -42,6 +42,32 @@ $isLoginPage = request()->is('masuk');
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+    function format(value) {
+        const digits = String(value).replace(/\D/g, '');
+        return digits === '' ? '' : Number(digits).toLocaleString('id-ID');
+    }
+
+    document.querySelectorAll('input[data-rupiah]').forEach(function (input) {
+        // nilai awal (misalnya di halaman ubah) ikut diformat
+        if (input.value !== '') {
+            input.value = format(Math.round(parseFloat(input.value)));
+        }
+
+        input.addEventListener('input', function () {
+            input.value = format(input.value);
+        });
+
+        if (input.form) {
+            input.form.addEventListener('submit', function () {
+                input.value = input.value.replace(/\./g, '');
+            });
+        }
+    });
+});
+</script>
+
     @stack('scripts')
 </body>
 
