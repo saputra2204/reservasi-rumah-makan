@@ -21,7 +21,7 @@
                             <strong>Pesanan diterima.</strong>
                             Nomor antrean Anda:
                             <strong>{{ str_pad((string) session('queue_number'), 3, '0', STR_PAD_LEFT) }}</strong>.
-                            Silakan lakukan pembayaran di kasir.
+                            Silakan lakukan pembayaran di kasir.  Ingin menambah pesanan? Pilih menu lagi di bawah ini.
                         </div>
                     @endif
 
@@ -34,8 +34,8 @@
                     @elseif (! $isFree)
                         <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>
                         <p class="text-muted mb-0">
-                            Pesanan untuk meja ini sudah diterima atau meja sedang digunakan.
-                            Untuk menambah pesanan, silakan hubungi kasir.
+                            Meja ini sedang tidak dapat menerima pesanan, misalnya karena sudah dipesan
+                            untuk reservasi. Silakan hubungi kasir.
                         </p>
                     @else
                         <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>

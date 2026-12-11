@@ -55,7 +55,9 @@ class PembuatReservasi
             $tables = $this->tableAvailabilityChecker->check(
                 $data['table_ids'] ?? [],
                 (string) $data['reservation_date'],
-                (string) $data['reservation_time']
+                (string) $data['reservation_time'],
+                $orderType === Reservation::ORDER_TYPE_WALK_IN
+                    && (bool) ($data['pay_later'] ?? false)
             );
 
             $guestCount = (int) (

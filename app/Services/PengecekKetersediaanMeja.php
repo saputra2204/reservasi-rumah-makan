@@ -30,7 +30,8 @@ class PengecekKetersediaanMeja
     public function check(
         array $tableIds,
         string $date,
-        string $time
+        string $time,
+        bool $ignoreWalkIn = false
     ): Collection {
         $ids = collect($tableIds)
             ->map(fn($id) => (int) $id)
@@ -79,7 +80,8 @@ class PengecekKetersediaanMeja
             $ids->all(),
             $slot['date'],
             $slot['start'],
-            $slot['end']
+            $slot['end'],
+            $ignoreWalkIn
         );
 
         if ($conflicts->isNotEmpty()) {
@@ -103,7 +105,8 @@ class PengecekKetersediaanMeja
 
     public function availableTablesForSlot(
         ?string $date,
-        ?string $time
+        ?string $time,
+        bool $ignoreWalkIn = false
     ): Collection {
         if (blank($date) || blank($time)) {
             return collect();
@@ -124,7 +127,8 @@ class PengecekKetersediaanMeja
             $tables->pluck('id')->all(),
             $slot['date'],
             $slot['start'],
-            $slot['end']
+            $slot['end'],
+            $ignoreWalkIn
         );
 
         return $tables
@@ -168,10 +172,23 @@ class PengecekKetersediaanMeja
         array $tableIds,
         string $date,
         Carbon $newStart,
-        Carbon $newEnd
+        Carbon $newEnd,
+        bool $ignoreWalkIn = false
     ): Collection {
         return Reservation::query()
             ->blocking()
+            ->when(
+                $ignoreWalkIn,
+                fn($query) => $query->where(
+                    fn($inner) => $inner
+                        ->whereNull('order_type')
+                        ->orWhere(
+                            'order_type',
+                            '!=',
+                            Reservation::ORDER_TYPE_WALK_IN
+                        )
+                )
+            )
             ->whereDate('reservation_date', $date)
 
             ->whereHas(
@@ -408,6 +425,8 @@ class PengecekKetersediaanMeja
             $next = $items->first(
                 fn($item) =>
                 $item['reservation']->id !== $current['reservation']->id
+                    && $item['reservation']->order_type
+                        !== Reservation::ORDER_TYPE_WALK_IN
                     && $item['start']->lt(
                         $now->copy()->addMinutes($leadMinutes)
                     )

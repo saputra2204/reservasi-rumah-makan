@@ -76,7 +76,8 @@ class HalamanPublikController extends Controller
         $isFree = $checker
             ->availableTablesForSlot(
                 $now->toDateString(),
-                $now->format('H:i')
+                $now->format('H:i'),
+                true
             )
             ->contains('id', $table->id);
 
