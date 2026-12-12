@@ -87,53 +87,70 @@
                             @csrf
                             <input type="hidden" name="table_id" value="{{ $table->id }}">
 
-                            @foreach ($menus as $menu)
-                                <div class="border rounded-3 p-3 mb-3">
-                                    <div class="form-check">
-                                        <input
-                                            class="form-check-input"
-                                            type="checkbox"
-                                            name="items[{{ $menu->id }}][menu_id]"
-                                            value="{{ $menu->id }}"
-                                            id="menu_{{ $menu->id }}"
-                                            data-menu-checkbox
-                                            data-menu-price="{{ (int) $menu->price }}"
-                                        >
+                            <div class="row g-3">
+                                @foreach ($menus as $menu)
+                                    <div class="col-6 col-lg-4">
+                                        <div class="border rounded-3 h-100 overflow-hidden bg-white" data-menu-card>
 
-                                        <label class="form-check-label w-100" for="menu_{{ $menu->id }}">
-                                            <strong>{{ $menu->name }}</strong>
-                                            <span class="float-end">{{ $menu->formattedPrice() }}</span>
-                                        </label>
-                                    </div>
+                                            <label class="d-block position-relative mb-0" for="menu_{{ $menu->id }}" style="cursor: pointer;">
+                                                <div class="ratio ratio-4x3 bg-light">
+                                                    @if ($menu->image)
+                                                        <img
+                                                            src="{{ asset($menu->image) }}"
+                                                            alt="{{ $menu->name }}"
+                                                            class="w-100 h-100"
+                                                            style="object-fit: cover;"
+                                                            loading="lazy">
+                                                    @else
+                                                        <div class="d-flex align-items-center justify-content-center text-muted">
+                                                            <i class="bi bi-image fs-1"></i>
+                                                        </div>
+                                                    @endif
+                                                </div>
 
-                                    <div class="row g-2 mt-1">
-                                        <div class="col-4">
-                                            <input
-                                                type="number"
-                                                min="1"
-                                                max="50"
-                                                value="1"
-                                                class="form-control form-control-sm"
-                                                name="items[{{ $menu->id }}][quantity]"
-                                                data-menu-quantity="{{ $menu->id }}"
-                                                disabled
-                                            >
+                                                <input
+                                                    class="form-check-input position-absolute top-0 start-0 m-2"
+                                                    style="width: 1.5rem; height: 1.5rem;"
+                                                    type="checkbox"
+                                                    name="items[{{ $menu->id }}][menu_id]"
+                                                    value="{{ $menu->id }}"
+                                                    id="menu_{{ $menu->id }}"
+                                                    data-menu-checkbox
+                                                    data-menu-price="{{ (int) $menu->price }}"
+                                                >
+
+                                                <div class="p-2">
+                                                    <strong class="d-block small">{{ $menu->name }}</strong>
+                                                    <span class="text-muted small">{{ $menu->formattedPrice() }}</span>
+                                                </div>
+                                            </label>
+
+                                            <div class="px-2 pb-2 d-none" data-menu-detail>
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    max="50"
+                                                    value="1"
+                                                    class="form-control form-control-sm mb-1"
+                                                    name="items[{{ $menu->id }}][quantity]"
+                                                    data-menu-quantity="{{ $menu->id }}"
+                                                    disabled
+                                                >
+                                                <input
+                                                    type="text"
+                                                    maxlength="150"
+                                                    class="form-control form-control-sm"
+                                                    name="items[{{ $menu->id }}][notes]"
+                                                    placeholder="Catatan (opsional)"
+                                                    data-menu-note="{{ $menu->id }}"
+                                                    disabled
+                                                >
+                                            </div>
+
                                         </div>
-
-                                        <div class="col-8">
-                                            <input
-                                                type="text"
-                                                maxlength="150"
-                                                class="form-control form-control-sm"
-                                                name="items[{{ $menu->id }}][notes]"
-                                                placeholder="Catatan (opsional)"
-                                                data-menu-note="{{ $menu->id }}"
-                                                disabled
-                                            >
-                                        </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
 
                             <div class="d-flex justify-content-between align-items-center mt-4">
                                 <div>
@@ -191,6 +208,11 @@
 
                 quantity.disabled = !checkbox.checked;
                 note.disabled = !checkbox.checked;
+
+                const card = checkbox.closest('[data-menu-card]');
+                card.querySelector('[data-menu-detail]').classList.toggle('d-none', !checkbox.checked);
+                card.classList.toggle('border-success', checkbox.checked);
+                card.classList.toggle('border-2', checkbox.checked);
 
                 if (checkbox.checked) {
                     selected++;
