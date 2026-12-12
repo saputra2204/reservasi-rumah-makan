@@ -42,6 +42,7 @@ class AdminMenuController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'category' => ['required', Rule::in([Menu::CATEGORY_FOOD, Menu::CATEGORY_DRINK])],
             'slug' => ['nullable', 'string', 'max:120', 'unique:menus,slug'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
@@ -96,6 +97,7 @@ class AdminMenuController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'category' => ['required', Rule::in([Menu::CATEGORY_FOOD, Menu::CATEGORY_DRINK])],
             'slug' => [
                 'nullable',
                 'string',

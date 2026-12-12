@@ -94,7 +94,7 @@
             font-size: 28px;
         }
 
-        @media print {
+                @media print {
             .print-actions {
                 display: none;
             }
@@ -103,9 +103,13 @@
                 margin: 0;
             }
 
+            .receipt {
+                max-width: none;
+                width: 100%;
+            }
+
             @page {
-                size: A5 portrait;
-                margin: 10mm;
+                margin: 2mm;
             }
         }
     </style>
@@ -166,8 +170,14 @@
 
         <hr>
 
+        @php
+        $sortedItems = $reservation->items
+            ->sortBy(fn ($item) => ($item->menu?->category ?? 'makanan') . '|' . mb_strtolower($item->menu_name))
+            ->values();
+        @endphp
+
         <table class="items">
-            @foreach ($reservation->items as $item)
+            @foreach ($sortedItems as $item)
             <tr>
                 <td>
                     {{ $item->menu_name }}

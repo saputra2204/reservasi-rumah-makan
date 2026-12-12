@@ -12,8 +12,12 @@ class Menu extends Model
 {
     use HasFactory;
 
+    public const CATEGORY_FOOD = 'makanan';
+    public const CATEGORY_DRINK = 'minuman';
+
     protected $fillable = [
         'name',
+        'category',
         'slug',
         'description',
         'price',

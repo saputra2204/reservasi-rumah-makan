@@ -216,34 +216,44 @@
                             @endif
                             </div>
 
-                            <div class="mt-4">
-                                <label for="notes" class="form-label">
-                                    Catatan Tambahan
-                                </label>
-
-                                <textarea
-                                    id="notes"
-                                    name="notes"
-                                    class="form-control"
-                                    rows="3">
-                                    {{ old('notes') }}</textarea>
-                            </div>
                         </div>
 
                         <hr class="my-4">
 
-                        {{-- MENU FAVORIT --}}
+                        {{-- PILIH MENU --}}
+                        @php
+                        $allMenus = $favoriteMenus->concat($otherMenus);
+
+                        $menuGroups = [
+                            \App\Models\Menu::CATEGORY_FOOD => 'Makanan',
+                            \App\Models\Menu::CATEGORY_DRINK => 'Minuman',
+                        ];
+                        @endphp
+
                         <div class="mb-4">
                             <h4 class="reservation-group-title">
-                                Pilih Menu Favorit
+                                Pilih Menu
                             </h4>
 
                             <p class="text-muted mb-3">
                                 Pilih minimal satu menu dan tentukan jumlah pesanan.
                             </p>
 
+                            @if ($allMenus->isEmpty())
+                            <div class="alert alert-warning mb-0">
+                                Belum ada menu yang tersedia.
+                            </div>
+                            @else
+                            @foreach ($menuGroups as $categoryKey => $categoryLabel)
+                            @php
+                            $groupMenus = $allMenus->where('category', $categoryKey);
+                            @endphp
+
+                            @if ($groupMenus->isNotEmpty())
+                            <h5 class="fw-bold mt-4 mb-3">{{ $categoryLabel }}</h5>
+
                             <div class="reservation-menu-grid">
-                                @forelse ($favoriteMenus as $menu)
+                                @foreach ($groupMenus as $menu)
                                 @php
                                 $isMenuChecked =
                                 old('items.' . $menu->id . '.menu_id') !== null;
@@ -263,14 +273,32 @@
                                     <label
                                         for="menu_{{ $menu->id }}"
                                         class="reservation-menu-card-clean">
+
+                                        <span class="d-block w-100 bg-light rounded-3 overflow-hidden mb-2" style="aspect-ratio: 4 / 3;">
+                                            @if ($menu->image)
+                                                <img
+                                                    src="{{ asset($menu->image) }}"
+                                                    alt="{{ $menu->name }}"
+                                                    class="w-100 h-100 d-block"
+                                                    style="object-fit: cover;"
+                                                    loading="lazy">
+                                            @else
+                                                <span class="d-flex align-items-center justify-content-center h-100 text-muted">
+                                                    <i class="bi bi-image fs-1"></i>
+                                                </span>
+                                            @endif
+                                        </span>
+
                                         <span class="reservation-menu-checkmark">
                                             <i class="bi bi-check-lg"></i>
                                         </span>
 
                                         <span class="reservation-menu-info">
+                                            @if ($menu->is_featured)
                                             <span class="badge bg-warning text-dark mb-2 align-self-start">
                                                 Menu Favorit
                                             </span>
+                                            @endif
 
                                             <strong>
                                                 {{ $menu->name }}
@@ -279,10 +307,6 @@
                                             @if ($menu->description)
                                             <small>
                                                 {{ $menu->description }}
-                                            </small>
-                                            @else
-                                            <small>
-                                                Menu favorit MYCI
                                             </small>
                                             @endif
 
@@ -309,117 +333,27 @@
                                             {{ $isMenuChecked ? '' : 'disabled' }}>
                                     </div>
                                 </div>
-                                @empty
-                                <div class="alert alert-warning mb-0">
-                                    Belum ada menu favorit yang tersedia.
-                                </div>
-                                @endforelse
+                                @endforeach
                             </div>
+                            @endif
+                            @endforeach
+                            @endif
                         </div>
 
-                        {{-- MENU LAINNYA --}}
-                        @if ($otherMenus->isNotEmpty())
-                        <div class="mb-4">
-                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
-                                <div>
-                                    <h4 class="reservation-group-title mb-1">
-                                        Pilih Menu Lainnya
-                                    </h4>
-                                </div>
+                        <hr class="my-4">
 
-                                <button
-                                    class="btn btn-myci-outline"
-                                    type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#otherMenuCollapse"
-                                    aria-expanded="{{ old('items') ? 'true' : 'false' }}"
-                                    aria-controls="otherMenuCollapse">
-                                    Lihat Menu Lainnya
-                                </button>
+                        <div class="mt-4">
+                                <label for="notes" class="form-label">
+                                    Catatan Tambahan
+                                </label>
+
+                                <textarea
+                                    id="notes"
+                                    name="notes"
+                                    class="form-control"
+                                    rows="3">
+                                    {{ old('notes') }}</textarea>
                             </div>
-
-                            <div
-                                class="collapse {{ old('items') ? 'show' : '' }}"
-                                id="otherMenuCollapse">
-                                <div class="reservation-menu-grid">
-                                    @foreach ($otherMenus as $menu)
-                                    @php
-                                    $isMenuChecked =
-                                    old('items.' . $menu->id . '.menu_id') !== null;
-                                    @endphp
-
-                                    <div class="reservation-menu-item">
-                                        <input
-                                            type="checkbox"
-                                            id="menu_{{ $menu->id }}"
-                                            name="items[{{ $menu->id }}][menu_id]"
-                                            value="{{ $menu->id }}"
-                                            class="reservation-menu-checkbox"
-                                            data-menu-checkbox
-                                            data-menu-id="{{ $menu->id }}"
-                                            {{ $isMenuChecked ? 'checked' : '' }}>
-
-                                        <label
-                                            for="menu_{{ $menu->id }}"
-                                            class="reservation-menu-card-clean">
-                                            <span class="reservation-menu-checkmark">
-                                                <i class="bi bi-check-lg"></i>
-                                            </span>
-
-                                            <span class="reservation-menu-info">
-                                                <span class="badge bg-light text-dark border mb-2 align-self-start">
-                                                    Menu Lainnya
-                                                </span>
-
-                                                <strong>
-                                                    {{ $menu->name }}
-                                                </strong>
-
-                                                @if ($menu->description)
-                                                <small>
-                                                    {{ $menu->description }}
-                                                </small>
-                                                @else
-                                                <small>
-                                                    Menu MYCI
-                                                </small>
-                                                @endif
-
-                                                <span class="reservation-menu-price">
-                                                    {{ $menu->formattedPrice() }}
-                                                </span>
-                                            </span>
-                                        </label>
-
-                                        <div class="reservation-menu-quantity">
-                                            <label for="quantity_{{ $menu->id }}">
-                                                Jumlah pesanan
-                                            </label>
-
-                                            <input
-                                                type="number"
-                                                id="quantity_{{ $menu->id }}"
-                                                name="items[{{ $menu->id }}][quantity]"
-                                                min="1"
-                                                placeholder="Belum dipilih"
-                                                value="{{ $isMenuChecked ? old('items.' . $menu->id . '.quantity', 1) : '' }}"
-                                                data-menu-quantity
-                                                data-menu-id="{{ $menu->id }}"
-                                                {{ $isMenuChecked ? '' : 'disabled' }}>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        @else
-                        <div class="mb-4">
-                            <div class="alert alert-light border mb-0">
-                                Semua menu yang tersedia saat ini ditampilkan
-                                sebagai menu favorit MYCI.
-                            </div>
-                        </div>
-                        @endif
 
                         <hr class="my-4">
 

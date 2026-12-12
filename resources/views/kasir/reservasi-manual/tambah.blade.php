@@ -434,119 +434,27 @@
                             Pilih Menu
                         </h5>
 
-                        @if ($favoriteMenus->isNotEmpty())
-                            <h6 class="mb-3">
-                                Menu Favorit
-                            </h6>
+                        @php
+                            $allMenus = $favoriteMenus->concat($otherMenus);
 
-                            <div class="row g-3 mb-4">
-                                @foreach ($favoriteMenus as $menu)
-                                    @php
-                                        $selected = $oldItems->has(
-                                            $menu->id
-                                        );
+                            $menuGroups = [
+                                \App\Models\Menu::CATEGORY_FOOD => 'Makanan',
+                                \App\Models\Menu::CATEGORY_DRINK => 'Minuman',
+                            ];
+                        @endphp
 
-                                        $quantity = $selected
-                                            ? (
-                                                $oldItems->get(
-                                                    $menu->id
-                                                )['quantity'] ?? 1
-                                            )
-                                            : '';
-                                    @endphp
+                        @foreach ($menuGroups as $categoryKey => $categoryLabel)
+                            @php
+                                $groupMenus = $allMenus->where('category', $categoryKey);
+                            @endphp
 
-                                    <div class="col-md-6 col-lg-4">
-                                        <div class="border rounded-3 p-3 h-100">
-
-                                            <div class="form-check mb-3">
-                                                <input
-                                                    class="form-check-input manual-menu-checkbox"
-                                                    type="checkbox"
-                                                    id="menu_{{ $menu->id }}"
-                                                    name="items[{{ $menu->id }}][menu_id]"
-                                                    value="{{ $menu->id }}"
-                                                    data-menu-checkbox
-                                                    data-menu-price="{{ $menu->price }}"
-                                                    {{ $selected ? 'checked' : '' }}
-                                                >
-
-                                                <label
-                                                    class="form-check-label"
-                                                    for="menu_{{ $menu->id }}"
-                                                >
-                                                    <strong>
-                                                        {{ $menu->name }}
-                                                    </strong>
-
-                                                    <br>
-
-                                                    <small class="text-muted">
-                                                        {{ $menu->formattedPrice() }}
-                                                    </small>
-                                                </label>
-                                            </div>
-
-                                            <label
-                                                class="form-label small"
-                                                for="quantity_{{ $menu->id }}"
-                                            >
-                                                Jumlah
-                                            </label>
-
-                                            <input
-                                                type="number"
-                                                id="quantity_{{ $menu->id }}"
-                                                name="items[{{ $menu->id }}][quantity]"
-                                                class="form-control"
-                                                min="1"
-                                                value="{{ $quantity }}"
-                                                data-menu-quantity="{{ $menu->id }}"
-                                                {{ $selected ? '' : 'disabled' }}
-                                            >
-
-                                            @if ($isWalkIn)
-                                                <input
-                                                    type="text"
-                                                    name="items[{{ $menu->id }}][notes]"
-                                                    class="form-control form-control-sm mt-2"
-                                                    maxlength="150"
-                                                    placeholder="Catatan (opsional)"
-                                                    value="{{ $selected ? ($oldItems->get($menu->id)['notes'] ?? '') : '' }}"
-                                                    data-menu-note="{{ $menu->id }}"
-                                                    {{ $selected ? '' : 'disabled' }}
-                                                >
-                                            @endif
-
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        @if ($otherMenus->isNotEmpty())
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="mb-0">
-                                    Menu Lainnya
+                            @if ($groupMenus->isNotEmpty())
+                                <h6 class="mb-3">
+                                    {{ $categoryLabel }}
                                 </h6>
 
-                                <button
-                                    class="btn btn-sm btn-myci-outline"
-                                    type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#otherMenus"
-                                    aria-expanded="false"
-                                    aria-controls="otherMenus"
-                                >
-                                    Lihat Menu Lainnya
-                                </button>
-                            </div>
-
-                            <div
-                                class="collapse {{ collect(old('items', []))->isNotEmpty() ? 'show' : '' }}"
-                                id="otherMenus"
-                            >
                                 <div class="row g-3 mb-4">
-                                    @foreach ($otherMenus as $menu)
+                                    @foreach ($groupMenus as $menu)
                                         @php
                                             $selected = $oldItems->has(
                                                 $menu->id
@@ -583,6 +491,12 @@
                                                         <strong>
                                                             {{ $menu->name }}
                                                         </strong>
+
+                                                        @if ($menu->is_featured)
+                                                            <span class="badge bg-warning text-dark ms-1">
+                                                                Favorit
+                                                            </span>
+                                                        @endif
 
                                                         <br>
 
@@ -627,8 +541,8 @@
                                         </div>
                                     @endforeach
                                 </div>
-                            </div>
-                        @endif
+                            @endif
+                        @endforeach
 
                     </div>
                 </div>

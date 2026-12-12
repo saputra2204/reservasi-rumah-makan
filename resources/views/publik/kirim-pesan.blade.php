@@ -21,7 +21,7 @@
                             <strong>Pesanan diterima.</strong>
                             Nomor antrean Anda:
                             <strong>{{ str_pad((string) session('queue_number'), 3, '0', STR_PAD_LEFT) }}</strong>.
-                            Silahkan lakukan pembayaran di kasir.
+                            Pesanan Anda sedang disiapkan. Pembayaran dilakukan di kasir setelah selesai makan.
                         </div>
                     @endif
 
@@ -72,7 +72,7 @@
                         <div id="areaPesan" class="{{ session('queue_number') && session('order_summary') ? 'd-none' : '' }}">
 
                         <p class="text-muted mb-4">
-                            Pilih menu, lalu kirim pesanan. Pembayaran dilakukan di kasir.
+                            Pilih menu, lalu kirim pesanan. Pembayaran dilakukan di kasir setelah selesai makan.
                         </p>
 
                         @if ($errors->any())
@@ -87,8 +87,13 @@
                             @csrf
                             <input type="hidden" name="table_id" value="{{ $table->id }}">
 
+                            @foreach (['makanan' => 'Makanan', 'minuman' => 'Minuman'] as $categoryKey => $categoryLabel)
+                            @php($groupMenus = $menus->where('category', $categoryKey))
+                            @if ($groupMenus->isNotEmpty())
+                            <h2 class="h5 fw-bold mt-4 mb-3">{{ $categoryLabel }}</h2>
+
                             <div class="row g-3">
-                                @foreach ($menus as $menu)
+                                @foreach ($groupMenus as $menu)
                                     <div class="col-6 col-lg-4">
                                         <div class="border rounded-3 h-100 overflow-hidden bg-white" data-menu-card>
 
@@ -151,6 +156,8 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @endif
+                            @endforeach
 
                             <div class="d-flex justify-content-between align-items-center mt-4">
                                 <div>

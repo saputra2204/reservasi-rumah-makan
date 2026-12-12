@@ -121,6 +121,22 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label for="category" class="form-label">
+                            Jenis Menu
+                        </label>
+
+                        <select id="category" name="category" class="form-select">
+                            <option value="makanan" {{ old('category', $menu->category) === 'makanan' ? 'selected' : '' }}>
+                                Makanan
+                            </option>
+
+                            <option value="minuman" {{ old('category', $menu->category) === 'minuman' ? 'selected' : '' }}>
+                                Minuman
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
                         <label for="is_featured" class="form-label">
                             Kategori Tampilan
                         </label>
