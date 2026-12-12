@@ -21,7 +21,37 @@
                             <strong>Pesanan diterima.</strong>
                             Nomor antrean Anda:
                             <strong>{{ str_pad((string) session('queue_number'), 3, '0', STR_PAD_LEFT) }}</strong>.
-                            Silakan lakukan pembayaran di kasir.  Ingin menambah pesanan? Pilih menu lagi di bawah ini.
+                            Silahkan lakukan pembayaran di kasir.
+                        </div>
+                    @endif
+
+                    @php($summary = session('order_summary'))
+
+                    @if (session('queue_number') && $summary)
+                        <div id="ringkasanPesanan" class="border rounded-3 p-3 mb-4">
+                            <h2 class="h5 mb-3">Pesanan Anda</h2>
+
+                            @foreach ($summary['items'] as $item)
+                                <div class="d-flex justify-content-between mb-2">
+                                    <div>
+                                        <strong>{{ $item['name'] }}</strong> × {{ $item['quantity'] }}
+                                        @if (! empty($item['notes']))
+                                            <small class="text-muted d-block">Catatan: {{ $item['notes'] }}</small>
+                                        @endif
+                                    </div>
+                                    <span>Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
+                                </div>
+                            @endforeach
+
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <strong>Total</strong>
+                                <strong>Rp {{ number_format($summary['total'], 0, ',', '.') }}</strong>
+                            </div>
+
+                            <button type="button" class="btn btn-myci-primary w-100 mt-3" id="tambahPesananBtn">
+                                Tambah Pesanan
+                            </button>
                         </div>
                     @endif
 
@@ -39,6 +69,8 @@
                         </p>
                     @else
                         <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>
+                        <div id="areaPesan" class="{{ session('queue_number') && session('order_summary') ? 'd-none' : '' }}">
+
                         <p class="text-muted mb-4">
                             Pilih menu, lalu kirim pesanan. Pembayaran dilakukan di kasir.
                         </p>
@@ -114,6 +146,8 @@
                                 </button>
                             </div>
                         </form>
+
+                        </div>
                     @endif
 
                 </div>
@@ -126,7 +160,19 @@
 
 @push('scripts')
 <script>
-    (function () {
+        (function () {
+        const tambahBtn = document.getElementById('tambahPesananBtn');
+
+        if (tambahBtn) {
+            tambahBtn.addEventListener('click', function () {
+                document.getElementById('ringkasanPesanan').classList.add('d-none');
+
+                const area = document.getElementById('areaPesan');
+                area.classList.remove('d-none');
+                area.scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+
         const checkboxes = document.querySelectorAll('[data-menu-checkbox]');
         const totalEl = document.getElementById('pesanTotal');
         const submitEl = document.getElementById('pesanSubmit');

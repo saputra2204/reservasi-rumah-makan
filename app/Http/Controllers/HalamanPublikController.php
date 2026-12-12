@@ -142,8 +142,32 @@ class HalamanPublikController extends Controller
             ]);
         }
 
+        // Susun ringkasan pesanan untuk ditampilkan setelah pesanan terkirim.
+        $menuList = Menu::query()
+            ->whereIn('id', collect($items)->pluck('menu_id'))
+            ->get()
+            ->keyBy('id');
+
+        $summaryItems = collect($items)
+            ->map(function (array $item) use ($menuList): array {
+                $menu = $menuList->get($item['menu_id']);
+                $price = (int) ($menu?->price ?? 0);
+
+                return [
+                    'name' => $menu?->name ?? 'Menu',
+                    'quantity' => $item['quantity'],
+                    'notes' => $item['notes'],
+                    'subtotal' => $price * $item['quantity'],
+                ];
+            })
+            ->values();
+
         return redirect()
             ->route('kirim-pesan', ['meja' => $validated['table_id']])
-            ->with('queue_number', $reservation->queue_number);
+            ->with('queue_number', $reservation->queue_number)
+            ->with('order_summary', [
+                'items' => $summaryItems->all(),
+                'total' => $summaryItems->sum('subtotal'),
+            ]);
     }
 }
