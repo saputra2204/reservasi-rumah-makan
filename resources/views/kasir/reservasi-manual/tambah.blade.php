@@ -609,12 +609,12 @@
                                         </label>
 
                                         <input
-                                            type="number"
+                                            type="text"
+                                            inputmode="numeric"
+                                            data-rupiah
                                             id="cash_received"
                                             name="cash_received"
                                             class="form-control"
-                                            min="0"
-                                            step="500"
                                             value="{{ old('cash_received') }}"
                                         >
                                     </div>
@@ -941,7 +941,7 @@
 
         if (isCash && cashInput) {
             const cashReceived =
-                parseFloat(cashInput.value || '0');
+                parseFloat((cashInput.value || '0').replace(/\./g, ''));
 
             const change = cashReceived - total;
 
