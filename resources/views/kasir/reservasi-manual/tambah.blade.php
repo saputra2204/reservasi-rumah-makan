@@ -524,7 +524,6 @@
                                                     {{ $selected ? '' : 'disabled' }}
                                                 >
 
-                                                @if ($isWalkIn)
                                                     <input
                                                         type="text"
                                                         name="items[{{ $menu->id }}][notes]"
@@ -535,7 +534,6 @@
                                                         data-menu-note="{{ $menu->id }}"
                                                         {{ $selected ? '' : 'disabled' }}
                                                     >
-                                                @endif
 
                                             </div>
                                         </div>
@@ -797,7 +795,18 @@
                             'items[' + id + '][quantity]',
                             quantity && quantity.value ? quantity.value : 1
                         );
-                    });
+
+                        const note = document.querySelector(
+                            '[data-menu-note="' + id + '"]'
+                        );
+
+                        if (note && note.value) {
+                            url.searchParams.set(
+                                'items[' + id + '][notes]',
+                                note.value
+                            );
+                        }
+                        });
 
                 window.location.href =
                     url.toString();

@@ -177,9 +177,6 @@
                                 {{ $selectedDate }}
                                 pukul
                                 {{ $selectedTime }}.
-
-                                Sistem memblokir meja selama
-                                {{ $reservationDurationMinutes }} menit.
                             </p>
 
                             <div class="reservation-table-grid">
@@ -268,6 +265,8 @@
                                         class="reservation-menu-checkbox"
                                         data-menu-checkbox
                                         data-menu-id="{{ $menu->id }}"
+                                        data-menu-name="{{ $menu->name }}"
+                                        data-menu-price="{{ (int) $menu->price }}"
                                         {{ $isMenuChecked ? 'checked' : '' }}>
 
                                     <label
@@ -416,7 +415,7 @@
 
                         <hr class="my-4">
 
-                        {{-- KEBIJAKAN --}}
+                                                {{-- KEBIJAKAN --}}
                         <div class="reservation-disclaimer mb-4">
                             <strong>Kebijakan Pembatalan:</strong>
 
@@ -424,6 +423,19 @@
                             Kasir MYCI. Pelanggan wajib menghubungi Kasir untuk
                             pembatalan. Pembayaran dikembalikan 100% jika
                             pembatalan memenuhi batas waktu yang ditetapkan.
+                        </div>
+
+                        <div id="orderSummary" class="border rounded-3 p-3 mb-4 d-none">
+                            <h5 class="h6 fw-bold mb-3">Ringkasan Pesanan</h5>
+
+                            <div id="orderSummaryList"></div>
+
+                            <hr class="my-2">
+
+                            <div class="d-flex justify-content-between">
+                                <strong>Total</strong>
+                                <strong id="orderSummaryTotal">Rp 0</strong>
+                            </div>
                         </div>
 
                         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
@@ -972,7 +984,7 @@
          * Draft tidak langsung dihapus karena jika terjadi kegagalan
          * jaringan, data pelanggan tetap aman di browser.
          */
-        if (form) {
+                if (form) {
             form.addEventListener(
                 'submit',
                 function() {
@@ -980,6 +992,60 @@
                 }
             );
         }
+
+        /**
+         * Ringkasan pesanan di atas tombol bayar.
+         */
+        const summaryBox = document.getElementById('orderSummary');
+        const summaryList = document.getElementById('orderSummaryList');
+        const summaryTotal = document.getElementById('orderSummaryTotal');
+
+        function updateOrderSummary() {
+            if (!summaryBox || !summaryList || !summaryTotal) {
+                return;
+            }
+
+            let total = 0;
+            summaryList.innerHTML = '';
+
+            menuCheckboxes.forEach(function(checkbox) {
+                if (!checkbox.checked) {
+                    return;
+                }
+
+                const quantityInput = getQuantityInput(checkbox.dataset.menuId);
+                const quantity = Math.max(
+                    1,
+                    Number(quantityInput && quantityInput.value) || 1
+                );
+                const subtotal = Number(checkbox.dataset.menuPrice || 0) * quantity;
+
+                total += subtotal;
+
+                const row = document.createElement('div');
+                row.className = 'd-flex justify-content-between mb-1';
+
+                const nameEl = document.createElement('span');
+                nameEl.textContent = checkbox.dataset.menuName + ' × ' + quantity;
+
+                const amountEl = document.createElement('span');
+                amountEl.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+
+                row.appendChild(nameEl);
+                row.appendChild(amountEl);
+                summaryList.appendChild(row);
+            });
+
+            summaryTotal.textContent = 'Rp ' + total.toLocaleString('id-ID');
+            summaryBox.classList.toggle('d-none', total === 0);
+        }
+
+        if (form) {
+            form.addEventListener('input', updateOrderSummary);
+            form.addEventListener('change', updateOrderSummary);
+        }
+
+        updateOrderSummary();
     });
 </script>
 

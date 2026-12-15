@@ -136,7 +136,9 @@ class HalamanPublikController extends Controller
             return back()->withErrors([
                 'reservation' => $exception->getMessage(),
             ]);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            report($exception);
+
             return back()->withErrors([
                 'reservation' => 'Pesanan belum dapat dikirim. Silakan coba lagi atau hubungi kasir.',
             ]);

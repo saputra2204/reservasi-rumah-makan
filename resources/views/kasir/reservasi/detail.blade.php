@@ -454,7 +454,7 @@ default => 'bg-secondary',
                     <hr class="my-4">
                     @endif
 
-                    @if ($reservation->isAccepted() || $reservation->isCompleted())
+                    @if (($reservation->isAccepted() || $reservation->isCompleted()) && ! $reservation->isWalkIn())
                     @if ($cancellationAllowed)
                     <form
                         action="{{ route('kasir.reservasi.batalkan', $reservation) }}"
@@ -513,7 +513,7 @@ default => 'bg-secondary',
                     <div class="alert alert-danger mb-0">
                         Reservasi sudah dibatalkan dan meja telah dilepas.
                     </div>
-                    @else
+                    @elseif (! $reservation->isWalkIn())
                     <div class="alert alert-secondary mb-0">
                         Aksi kasir tidak tersedia untuk status ini.
                     </div>

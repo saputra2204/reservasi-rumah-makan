@@ -121,6 +121,7 @@
                                                     value="{{ $menu->id }}"
                                                     id="menu_{{ $menu->id }}"
                                                     data-menu-checkbox
+                                                    data-menu-name="{{ $menu->name }}"
                                                     data-menu-price="{{ (int) $menu->price }}"
                                                 >
 
@@ -158,6 +159,11 @@
                             </div>
                             @endif
                             @endforeach
+
+                            <div id="pesanRingkasan" class="border rounded-3 p-3 mt-4 d-none">
+                                <h2 class="h6 fw-bold mb-3">Ringkasan Pesanan</h2>
+                                <div id="pesanRingkasanList"></div>
+                            </div>
 
                             <div class="d-flex justify-content-between align-items-center mt-4">
                                 <div>
@@ -205,9 +211,16 @@
             return;
         }
 
+                const summaryBox = document.getElementById('pesanRingkasan');
+        const summaryList = document.getElementById('pesanRingkasanList');
+
         function update() {
             let total = 0;
             let selected = 0;
+
+            if (summaryList) {
+                summaryList.innerHTML = '';
+            }
 
             checkboxes.forEach(function (checkbox) {
                 const quantity = document.querySelector('[data-menu-quantity="' + checkbox.value + '"]');
@@ -222,13 +235,35 @@
                 card.classList.toggle('border-2', checkbox.checked);
 
                 if (checkbox.checked) {
+                    const qty = Math.max(1, Number(quantity.value) || 1);
+                    const subtotal = Number(checkbox.dataset.menuPrice) * qty;
+
                     selected++;
-                    total += Number(checkbox.dataset.menuPrice) * Math.max(1, Number(quantity.value) || 1);
+                    total += subtotal;
+
+                    if (summaryList) {
+                        const row = document.createElement('div');
+                        row.className = 'd-flex justify-content-between mb-1';
+
+                        const nameEl = document.createElement('span');
+                        nameEl.textContent = checkbox.dataset.menuName + ' × ' + qty;
+
+                        const amountEl = document.createElement('span');
+                        amountEl.textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+
+                        row.appendChild(nameEl);
+                        row.appendChild(amountEl);
+                        summaryList.appendChild(row);
+                    }
                 }
             });
 
             totalEl.textContent = 'Rp ' + total.toLocaleString('id-ID');
             submitEl.disabled = selected === 0;
+
+            if (summaryBox) {
+                summaryBox.classList.toggle('d-none', selected === 0);
+            }
         }
 
         checkboxes.forEach(function (checkbox) {

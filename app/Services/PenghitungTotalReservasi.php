@@ -78,6 +78,7 @@ class PenghitungTotalReservasi
                 'subtotal' => $subtotal,
                 'variant_type' => $selectedItem['variant_type'],
                 'sugar_level' => $selectedItem['sugar_level'],
+                'notes' => $selectedItem['notes'],
             ];
 
             $subtotalAmount += $subtotal;
@@ -107,6 +108,7 @@ class PenghitungTotalReservasi
                 $quantity = (int) ($item['quantity'] ?? 0);
                 $variantType = $item['variant_type'] ?? null;
                 $sugarLevel = $item['sugar_level'] ?? null;
+                $notes = filled($item['notes'] ?? null) ? trim((string) $item['notes']) : null;
 
                 if ($menuId <= 0) {
                     throw new InvalidArgumentException('Menu tidak valid.');
@@ -121,12 +123,15 @@ class PenghitungTotalReservasi
                     'quantity' => $quantity,
                     'variant_type' => $variantType,
                     'sugar_level' => $sugarLevel,
+                    'notes' => $notes,
                 ];
+
             })
             ->groupBy(function (array $item): string {
                 return $item['menu_id']
                     . '|' . ($item['variant_type'] ?? '-')
-                    . '|' . ($item['sugar_level'] ?? '-');
+                    . '|' . ($item['sugar_level'] ?? '-')
+                    . '|' . ($item['notes'] ?? '-');
             })
             ->map(function (Collection $items): array {
                 $first = $items->first();
@@ -136,6 +141,7 @@ class PenghitungTotalReservasi
                     'quantity' => $items->sum('quantity'),
                     'variant_type' => $first['variant_type'],
                     'sugar_level' => $first['sugar_level'],
+                    'notes' => $first['notes'],
                 ];
             })
             ->values();

@@ -206,7 +206,7 @@
 
                         <ul class="reservation-summary-list">
 
-                            @foreach ($reservation->items as $item)
+                            @foreach ($reservation->items->sortBy(fn ($item) => ($item->menu?->category ?? 'makanan') . '|' . mb_strtolower($item->menu_name)) as $item)
                                 <li>
                                     <span>
                                         {{ $item->menu_name }}
@@ -275,7 +275,7 @@
                     </li>
                 </ul>
 
-                @include('publi.rincian-reservasi')
+                @include('publik.rincian-reservasi')
 
                 @if ($payment)
                     <div class="text-center mb-4">
@@ -455,16 +455,6 @@
                     Reservasi kedaluwarsa dan meja sudah tersedia kembali.
                 </p>
 
-                <p>
-                    Kembali ke halaman reservasi dalam
-
-                    <strong id="redirectCountdown">
-                        5
-                    </strong>
-
-                    detik.
-                </p>
-
                 <a
                     href="{{ route('reservasi') }}"
                     class="btn btn-myci-primary"
@@ -549,8 +539,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await response.json();
 
             if (data.reservation_status === 'expired') {
-                window.location.href = reservationUrl;
-
+                window.location.reload();
                 return;
             }
 
@@ -649,34 +638,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 checkStatus();
             },
             10000
-        );
-    }
-
-    if (status === 'expired') {
-        let seconds = 5;
-
-        const element =
-            document.getElementById(
-                'redirectCountdown'
-            );
-
-        const interval = setInterval(
-            function () {
-                seconds--;
-
-                if (element) {
-                    element.textContent =
-                        seconds;
-                }
-
-                if (seconds <= 0) {
-                    clearInterval(interval);
-
-                    window.location.href =
-                        reservationUrl;
-                }
-            },
-            1000
         );
     }
 });

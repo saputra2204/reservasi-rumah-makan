@@ -21,6 +21,7 @@ class ReservationItem extends Model
         'cost_subtotal',
         'variant_type',
         'sugar_level',
+        'notes',
     ];
 
     protected function casts(): array

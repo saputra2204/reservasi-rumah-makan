@@ -64,7 +64,7 @@
 
                 <div class="col-md-3">
                     <div class="reservation-disclaimer mb-0">
-                        <strong>Sudah Lunas</strong>
+                        <strong>Lunas Hari Ini</strong>
                         <br>
                         {{ $reservationStats['completed'] }} transaksi
                     </div>
