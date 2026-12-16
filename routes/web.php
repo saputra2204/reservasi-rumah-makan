@@ -401,6 +401,10 @@ Route::middleware('auth')->group(function () {
         '/kasir/reservasi-manual',
         [KasirReservasiManualController::class, 'store']
     )->name('kasir.reservasi-manual.store');
+    Route::get(
+        '/kasir/meja',
+        [KasirReservasiManualController::class, 'tables']
+    )->name('kasir.meja.index');
     Route::post(
         '/kasir/meja/{restaurantTable}/tersedia',
         [KasirReservasiManualController::class, 'releaseTable']

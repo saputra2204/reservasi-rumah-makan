@@ -279,8 +279,7 @@
 
                     {{-- PILIH MEJA --}}
                     <div class="col-lg-6" id="tableColumn">
-                        <h5 class="mb-3">
-                            Pilih Meja
+                        <h5 class="mb-3">Pilih Meja</h5>
 
                         @if (! $isSlotSelected)
                             <div class="alert alert-info mb-0">

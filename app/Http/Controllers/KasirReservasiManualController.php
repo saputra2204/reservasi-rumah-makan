@@ -428,6 +428,24 @@ class KasirReservasiManualController extends Controller
     }
 
     /**
+     * Kasir: daftar semua meja beserta status saat ini.
+     */
+    public function tables(
+        PengecekKetersediaanMeja $tableAvailabilityChecker
+    ): View {
+        $this->cashier();
+
+        $tables = RestaurantTable::query()
+            ->available()
+            ->orderBy('table_number')
+            ->get();
+
+        $occupancy = $tableAvailabilityChecker->currentOccupancy($tables);
+
+        return view('kasir.meja.index', compact('tables', 'occupancy'));
+    }
+
+    /**
      * Kasir menandai meja sudah kosong (pelanggan selesai).
      */
     public function releaseTable(

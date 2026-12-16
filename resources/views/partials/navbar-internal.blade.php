@@ -61,6 +61,14 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {{ request()->routeIs('kasir.meja.*') ? 'active' : '' }}"
+                            href="{{ route('kasir.meja.index') }}">
+
+                            Status Meja
+                        </a>
+                    </li>
 
                     <li class="nav-item">
                         <a
