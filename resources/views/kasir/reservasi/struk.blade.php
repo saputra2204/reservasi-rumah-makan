@@ -245,7 +245,7 @@
         </table>
 
         <p class="footer-note">
-            Makaseh ye la belanje di {{ $setting->restaurant_name ?? 'MYCI Kedai Receh' }}!
+            Makaseh ye la belanje di {{ $setting->restaurant_name ?? 'MYCI' }}!
             <br>
             Dicetak: {{ now('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
         </p>

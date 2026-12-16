@@ -44,6 +44,43 @@ class AdminPengaturanController extends Controller
             ->with('success', 'Kebijakan pembayaran berhasil diperbarui. Perubahan hanya berlaku untuk reservasi baru.');
     }
 
+    public function editJamOperasional(): View
+    {
+        $this->admin();
+
+        $setting = $this->setting();
+
+        return view('admin.pengaturan.jam-operasional', compact('setting'));
+    }
+
+    public function updateJamOperasional(Request $request): RedirectResponse
+    {
+        $this->admin();
+
+        $hours = $request->validate([
+            'opening_time' => ['required', 'date_format:H:i'],
+            'closing_time' => ['required', 'date_format:H:i', 'after:opening_time'],
+            'closed_date' => ['nullable', 'date'],
+        ], [
+            'opening_time.required' => 'Jam buka wajib diisi.',
+            'opening_time.date_format' => 'Format jam buka tidak valid.',
+            'closing_time.required' => 'Jam tutup wajib diisi.',
+            'closing_time.date_format' => 'Format jam tutup tidak valid.',
+            'closing_time.after' => 'Jam tutup harus setelah jam buka.',
+            'closed_date.date' => 'Tanggal tutup tidak valid.',
+        ]);
+
+        $this->setting()->update([
+            'opening_time' => $hours['opening_time'],
+            'closing_time' => $hours['closing_time'],
+            'closed_date' => $hours['closed_date'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('admin.jam-operasional.edit')
+            ->with('success', 'Jam operasional berhasil diperbarui.');
+    }
+
     /**
      * Unggah gambar daftar menu (makanan / minuman).
      * Nama file tetap, sehingga gambar baru menimpa gambar lama.

@@ -452,7 +452,7 @@ class Reservation extends Model
             ->map(fn($item) => '- ' . $item->menu_name . ' x' . $item->quantity . ' (' . $item->formattedSubtotal() . ')')
             ->implode("\n");
 
-        $message = "*Struk Reservasi MYCI Kedai Receh*\n\n"
+        $message = "*Struk Belanje di MYCI*\n\n"
             . "Kode Reservasi: {$this->reservation_code}\n"
             . "Nama: {$this->customer_name}\n"
             . "Tanggal: {$this->reservation_date->format('d/m/Y')} " . substr((string) $this->reservation_time, 0, 5) . " WIB\n"
@@ -464,7 +464,7 @@ class Reservation extends Model
             . "Dibayar: Rp " . number_format((float) $this->paid_amount, 0, ',', '.') . "\n"
             . "Sisa: " . $this->formattedRemainingAmount() . "\n\n"
             . "Status: {$this->statusLabel()}\n\n"
-            . "Makaseh ye la belanje di MYCI Kedai Receh!";
+            . "Makaseh ye la belanje di MYCI!";
 
         return 'https://wa.me/' . $phone . '?text=' . rawurlencode($message);
     }

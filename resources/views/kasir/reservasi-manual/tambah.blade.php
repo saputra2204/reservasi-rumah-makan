@@ -292,12 +292,11 @@
 
                         @elseif (! $isWithinBusinessHours)
                             <div class="alert alert-warning mb-0">
-                                @if ($isWalkIn)
-                                    Pesanan Walk-In hanya dapat dibuat
-                                    pada jam operasional 10:00 - 22:00.
+                                @if (\App\Models\RestaurantSetting::isClosedOn($selectedDate))
+                                    Kedai tutup pada tanggal ini. Silakan pilih tanggal lain.
                                 @else
-                                    Reservasi hanya bisa dilakukan
-                                    antara jam 10:00 - 22:00.
+                                    Reservasi hanya bisa dilakukan antara jam
+                                    {{ \App\Models\RestaurantSetting::operatingHoursLabel() }}.
                                     Silakan pilih jam lain.
                                 @endif
                             </div>

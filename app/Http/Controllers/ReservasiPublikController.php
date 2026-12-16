@@ -29,7 +29,8 @@ class ReservasiPublikController extends Controller
         $selectedDate = $request->query('reservation_date');
         $selectedTime = $request->query('reservation_time');
         $isSlotSelected = filled($selectedDate) && filled($selectedTime);
-        $isWithinBusinessHours = ! $isSlotSelected || ($selectedTime >= '10:00' && $selectedTime <= '22:00');
+        $isWithinBusinessHours = ! $isSlotSelected
+            || RestaurantSetting::isOpenAt((string) $selectedDate, (string) $selectedTime);
 
         $tables = ($isSlotSelected && $isWithinBusinessHours)
             ? $tableAvailabilityChecker->availableTablesForSlot($selectedDate, $selectedTime)
@@ -89,8 +90,6 @@ class ReservasiPublikController extends Controller
             'reservation_time' => [
                 'required',
                 'date_format:H:i',
-                'after_or_equal:10:00',
-                'before_or_equal:22:00',
             ],
 
             'guest_count' => [
@@ -137,10 +136,13 @@ class ReservasiPublikController extends Controller
                 'integer',
                 'min:1',
             ],
-        ], [
-            'reservation_time.after_or_equal' => 'Reservasi hanya bisa dilakukan mulai jam 10:00.',
-            'reservation_time.before_or_equal' => 'Reservasi hanya bisa dilakukan sampai jam 22:00.',
-        ]);
+
+            'items.*.notes' => [
+                'nullable',
+                'string',
+                'max:150',
+            ],
+        ],);
 
         $items = collect(
             $request->input('items', [])
@@ -167,6 +169,11 @@ class ReservasiPublikController extends Controller
                             ?? 1
                         )
                     ),
+
+                    'notes' =>
+                    filled($item['notes'] ?? null)
+                        ? trim((string) $item['notes'])
+                        : null,
                 ]
             )
 

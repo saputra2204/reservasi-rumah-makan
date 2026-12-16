@@ -56,9 +56,20 @@ class HalamanPublikController extends Controller
         return view('publik.kontak');
     }
 
+    private function isWithinBusinessHours(): bool
+    {
+        $now = now('Asia/Jakarta');
+
+        return \App\Models\RestaurantSetting::isOpenAt(
+            $now->toDateString(),
+            $now->format('H:i')
+        );
+    }
+    
     /**
      * Halaman pesan dari QR meja: /pesan?meja={id meja}
      */
+
     public function pesan(
         Request $request,
         PengecekKetersediaanMeja $checker
@@ -87,13 +98,21 @@ class HalamanPublikController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('publik.kirim-pesan', compact('table', 'isFree', 'menus'));
+        $isOpen = $this->isWithinBusinessHours();
+
+        return view('publik.kirim-pesan', compact('table', 'isFree', 'isOpen', 'menus'));
     }
 
     public function pesanStore(
         Request $request,
         PembuatReservasi $creator
     ) {
+        if (! $this->isWithinBusinessHours()) {
+            return back()->withErrors([
+                'reservation' => 'Kedai sedang tutup. Pesanan belum dapat dibuat saat ini.',
+            ]);
+        }
+        
         $validated = $request->validate([
             'table_id' => ['required', 'integer', 'exists:restaurant_tables,id'],
             'items' => ['required', 'array'],

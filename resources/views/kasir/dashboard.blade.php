@@ -268,7 +268,7 @@
                                                 href="{{ route('kasir.reservasi.detail', $reservation) }}"
                                                 class="btn btn-sm btn-myci-outline"
                                             >
-                                                Lihat Detail
+                                                Detail
                                             </a>
 
                                             {{-- Walk-In tidak punya nomor WhatsApp pelanggan --}}

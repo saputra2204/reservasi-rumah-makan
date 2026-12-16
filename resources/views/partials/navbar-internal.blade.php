@@ -155,6 +155,15 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {{ request()->routeIs('admin.jam-operasional.*') ? 'active' : '' }}"
+                            href="{{ route('admin.jam-operasional.edit') }}">
+
+                            Jam Operasional
+                        </a>
+                    </li>
+
                 @endif
 
 
@@ -162,7 +171,8 @@
                     <form
                         action="{{ route('logout') }}"
                         method="POST"
-                        class="d-inline">
+                        class="d-inline"
+                        onsubmit="return confirm('Yakin ingin keluar?');">
 
                         @csrf
 

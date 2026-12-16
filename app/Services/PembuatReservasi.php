@@ -370,5 +370,17 @@ class PembuatReservasi
                 'Jadwal reservasi harus setelah waktu sekarang.'
             );
         }
+        
+        if (
+            ! $isWalkIn
+            && ! RestaurantSetting::isOpenAt(
+                (string) $data['reservation_date'],
+                (string) $data['reservation_time']
+            )
+        ) {
+            throw new InvalidArgumentException(
+                'Reservasi tidak dapat dibuat di luar jam operasional atau pada hari kedai tutup.'
+            );
+        }
     }
 }

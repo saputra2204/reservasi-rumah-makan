@@ -495,7 +495,7 @@ default => 'bg-secondary',
                                 required>
 
                             <label class="form-check-label" for="whatsapp_confirmed">
-                                Saya sudah memverifikasi percakapan WhatsApp pelanggan.
+                                Diverifiaksi oleh pelanggan
                             </label>
                         </div>
 

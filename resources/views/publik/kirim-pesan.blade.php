@@ -61,11 +61,15 @@
                             QR ini tidak valid atau meja sedang tidak aktif.
                             Silakan hubungi kasir.
                         </p>
+                    @elseif (! $isOpen)
+                        <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>
+                        <p class="text-muted mb-0">
+                            Kedai sedang tutup. Pemesanan dari meja belum dapat dilakukan saat ini.
+                        </p>
                     @elseif (! $isFree)
                         <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>
                         <p class="text-muted mb-0">
-                            Meja ini sedang tidak dapat menerima pesanan, misalnya karena sudah dipesan
-                            untuk reservasi. Silakan hubungi kasir.
+                            Meja ini belum bisa menerima pesanan saat ini. Silakan hubungi kasir untuk bantuan.
                         </p>
                     @else
                         <h1 class="section-title mb-2">{{ $table->displayName() }}</h1>

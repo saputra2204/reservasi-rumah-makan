@@ -61,15 +61,15 @@ class KasirReservasiManualController extends Controller
             && filled($selectedTime);
 
         /*
-         * Walk-In tidak dibatasi jam operasional.
-         * Reservasi manual tetap dibatasi jam 10:00 - 22:00.
-         */
+        * Walk-In tidak dibatasi jam operasional.
+        * Reservasi manual mengikuti jam operasional dan hari tutup dari pengaturan admin.
+        */
         $isWithinBusinessHours =
             $isWalkIn
             || ! $isSlotSelected
-            || (
-                $selectedTime >= '10:00'
-                && $selectedTime <= '22:00'
+            || \App\Models\RestaurantSetting::isOpenAt(
+                (string) $selectedDate,
+                (string) $selectedTime
             );
 
         $favoriteMenus = Menu::query()
@@ -203,18 +203,10 @@ class KasirReservasiManualController extends Controller
              * Batas jam 10:00 - 22:00 hanya berlaku untuk reservasi manual.
              * Walk-In boleh dibuat kapan saja.
              */
-            'reservation_time' => array_merge(
-                [
-                    'required',
-                    'date_format:H:i',
-                ],
-                $isWalkIn
-                    ? []
-                    : [
-                        'after_or_equal:10:00',
-                        'before_or_equal:22:00',
-                    ]
-            ),
+            'reservation_time' => [
+                'required',
+                'date_format:H:i',
+            ],
 
             'guest_count' => [
                 $isWalkIn ? 'nullable' : 'required',
@@ -256,6 +248,12 @@ class KasirReservasiManualController extends Controller
                 'min:1',
             ],
 
+            'items.*.notes' => [
+                'nullable',
+                'string',
+                'max:150',
+            ],
+
             'payment_method' => [
                 $isWalkIn ? 'required' : 'nullable',
                 'in:cash,qris',
@@ -284,9 +282,6 @@ class KasirReservasiManualController extends Controller
 
             'reservation_time.date_format' =>
             'Format jam reservasi tidak valid.',
-
-            'reservation_time.after_or_equal' =>
-            'Transaksi hanya bisa dilakukan mulai jam 10:00.',
 
             'reservation_time.before_or_equal' =>
             'Transaksi hanya bisa dilakukan sampai jam 22:00.',
@@ -332,6 +327,10 @@ class KasirReservasiManualController extends Controller
                         1,
                         (int) ($item['quantity'] ?? 1)
                     ),
+
+                    'notes' => filled($item['notes'] ?? null)
+                        ? trim((string) $item['notes'])
+                        : null,
                 ]
             )
             ->values()
@@ -403,7 +402,8 @@ class KasirReservasiManualController extends Controller
                     'reservation' =>
                     $exception->getMessage(),
                 ]);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            report($exception);
             return back()
                 ->withInput()
                 ->withErrors([

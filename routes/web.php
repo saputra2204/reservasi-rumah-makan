@@ -364,6 +364,16 @@ Route::middleware('auth')->group(function () {
         [AdminPengaturanController::class, 'updateMenuList']
     )->name('admin.pengaturan.daftar-menu');
 
+    Route::get(
+        '/admin/jam-operasional',
+        [AdminPengaturanController::class, 'editJamOperasional']
+    )->name('admin.jam-operasional.edit');
+
+    Route::put(
+        '/admin/jam-operasional',
+        [AdminPengaturanController::class, 'updateJamOperasional']
+    )->name('admin.jam-operasional.update');
+
     /*
     |--------------------------------------------------------------------------
     | Kasir - Dashboard

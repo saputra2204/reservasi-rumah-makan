@@ -169,7 +169,11 @@
                             </div>
                             @elseif (! $isWithinBusinessHours)
                             <div class="alert alert-warning mb-0">
-                                Reservasi hanya bisa dilakukan antara jam 10:00 - 22:00. Silakan pilih jam lain.
+                                @if (\App\Models\RestaurantSetting::isClosedOn((string) $selectedDate))
+                                    Kedai tutup pada tanggal ini. Silakan pilih tanggal lain.
+                                @else
+                                    Reservasi hanya bisa dilakukan antara jam {{ \App\Models\RestaurantSetting::operatingHoursLabel() }}. Silakan pilih jam lain.
+                                @endif
                             </div>
                             @else
                             <p class="text-muted mb-3">
@@ -328,6 +332,23 @@
                                             placeholder="Belum dipilih"
                                             value="{{ $isMenuChecked ? old('items.' . $menu->id . '.quantity', 1) : '' }}"
                                             data-menu-quantity
+                                            data-menu-id="{{ $menu->id }}"
+                                            {{ $isMenuChecked ? '' : 'disabled' }}>
+                                    </div>
+
+                                    <div class="reservation-menu-quantity">
+                                        <label for="notes_{{ $menu->id }}">
+                                            Catatan (opsional)
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            id="notes_{{ $menu->id }}"
+                                            name="items[{{ $menu->id }}][notes]"
+                                            maxlength="150"
+                                            placeholder="Catatan (opsional)"
+                                            value="{{ $isMenuChecked ? old('items.' . $menu->id . '.notes') : '' }}"
+                                            data-menu-note
                                             data-menu-id="{{ $menu->id }}"
                                             {{ $isMenuChecked ? '' : 'disabled' }}>
                                     </div>
@@ -503,6 +524,27 @@
             );
         }
 
+        function getNoteInput(menuId) {
+            return document.querySelector(
+                '[data-menu-note][data-menu-id="' + menuId + '"]'
+            );
+        }
+
+        function syncNoteState(checkbox) {
+            const noteInput = getNoteInput(checkbox.dataset.menuId);
+
+            if (!noteInput) {
+                return;
+            }
+
+            if (checkbox.checked) {
+                noteInput.disabled = false;
+            } else {
+                noteInput.disabled = true;
+                noteInput.value = '';
+            }
+        }
+
         /**
          * Mengaktifkan atau menonaktifkan input jumlah menu.
          */
@@ -541,11 +583,14 @@
                     const menuId = checkbox.dataset.menuId;
                     const quantityInput = getQuantityInput(menuId);
 
+                    const noteInput = getNoteInput(menuId);
+
                     return {
                         menu_id: menuId,
                         quantity: quantityInput && quantityInput.value ?
                             quantityInput.value :
-                            1
+                            1,
+                        notes: noteInput ? noteInput.value : ''
                     };
                 });
         }
@@ -709,6 +754,13 @@
                         quantityInput.value =
                             item.quantity || 1;
                     }
+
+                    const noteInput = getNoteInput(item.menu_id);
+
+                    if (noteInput) {
+                        noteInput.disabled = false;
+                        noteInput.value = item.notes || '';
+                    }
                 });
             }
         }
@@ -748,11 +800,19 @@
          */
         menuCheckboxes.forEach(function(checkbox) {
             syncQuantityState(checkbox);
+            syncNoteState(checkbox);
+
+            const noteField = getNoteInput(checkbox.dataset.menuId);
+
+            if (noteField) {
+                noteField.addEventListener('input', saveDraft);
+            }
 
             checkbox.addEventListener(
                 'change',
                 function() {
                     syncQuantityState(checkbox);
+                    syncNoteState(checkbox);
                     saveDraft();
                 }
             );
