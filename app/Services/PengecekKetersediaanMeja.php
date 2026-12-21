@@ -21,12 +21,6 @@ class PengecekKetersediaanMeja
      */
     public const RESERVATION_DURATION_MINUTES = 90;
 
-    /**
-     * Batas aman meja dianggap masih dipakai jika Kasir lupa menekan
-     * "Meja Tersedia". Setelah batas ini meja bebas otomatis.
-     */
-    public const MAX_OCCUPANCY_MINUTES = 120;
-
     public function check(
         array $tableIds,
         string $date,
@@ -242,10 +236,9 @@ class PengecekKetersediaanMeja
      * Meja dianggap terpakai sampai kapan.
      *
      * Selama masih dalam estimasi (90 menit), meja terpakai sampai
-     * akhir estimasi. Jika transaksi sudah melewati estimasi dan Kasir
-     * belum membebaskan meja, meja tetap dianggap terpakai sampai batas
-     * aman (180 menit), sehingga pelanggan yang makan lebih lama tidak
-     * kehilangan mejanya.
+     * akhir estimasi. Jika sudah melewati estimasi dan Kasir belum
+     * menekan "Meja Tersedia", meja tetap dianggap terpakai sampai
+     * akhir hari. Meja tidak dilepas otomatis; Kasir yang menentukan.
      */
     private function occupiedUntil(Carbon $start): Carbon
     {
@@ -254,13 +247,7 @@ class PengecekKetersediaanMeja
             ->addMinutes(self::RESERVATION_DURATION_MINUTES);
 
         if ($end->lte(now())) {
-            $hold = $start
-                ->copy()
-                ->addMinutes(self::MAX_OCCUPANCY_MINUTES);
-
-            if ($hold->gt($end)) {
-                $end = $hold;
-            }
+            $end = $start->copy()->endOfDay();
         }
 
         return $end;
@@ -465,9 +452,7 @@ class PengecekKetersediaanMeja
                     'message' => $name
                         . ' dipakai sejak '
                         . $current['start']->format('H:i')
-                        . ' ('
-                        . $current['start']->diffInMinutes($now)
-                        . ' menit), melebihi estimasi '
+                        . ', melebihi estimasi '
                         . self::RESERVATION_DURATION_MINUTES
                         . ' menit. Jika tamu sudah pergi, tekan Meja Tersedia.',
                 ]);

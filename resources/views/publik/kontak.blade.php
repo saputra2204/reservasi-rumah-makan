@@ -9,6 +9,8 @@
 $myciPhoneDisplay = '0823-3595-2330';
 $myciWhatsappNumber = '6282335952330';
 $myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belitung, Kepulauan Bangka Belitung 33411';;
+$hariIniTutup = \App\Models\RestaurantSetting::isClosedOn(now('Asia/Jakarta')->toDateString());
+$jamOperasional = \App\Models\RestaurantSetting::operatingHoursLabel();
 @endphp
 
 <section class="section-padding contact-section">
@@ -30,7 +32,7 @@ $myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belit
         </div>
 
         <div class="row g-4 mb-5">
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-6 col-lg-3">
                 <div class="contact-info-card">
                     <div class="contact-info-icon">
                         <i class="bi bi-geo-alt"></i>
@@ -44,7 +46,7 @@ $myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belit
                 </div>
             </div>
 
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-6 col-lg-3">
                 <div class="contact-info-card">
                     <div class="contact-info-icon">
                         <i class="bi bi-telephone"></i>
@@ -58,7 +60,7 @@ $myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belit
                 </div>
             </div>
 
-            <div class="col-md-6 col-lg-4">
+                        <div class="col-md-6 col-lg-3">
                 <div class="contact-info-card">
                     <div class="contact-info-icon">
                         <i class="bi bi-whatsapp"></i>
@@ -75,6 +77,30 @@ $myciAddress = 'Jl. Sriwijaya No.11, Paal Satu, Kec. Tj. Pandan, Kabupaten Belit
                         <i class="bi bi-whatsapp me-2"></i>
                         Chat WhatsApp
                     </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="contact-info-card">
+                    <div class="contact-info-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                    <h5>Jam Operasional</h5>
+
+                    <p class="mb-2">
+                        Setiap hari, {{ $jamOperasional }}
+                    </p>
+
+                    @if ($hariIniTutup)
+                        <p class="mb-0 fw-bold text-danger">
+                            Hari ini kedai tutup.
+                        </p>
+                    @else
+                        <p class="mb-0 fw-bold text-success">
+                            Hari ini kedai buka.
+                        </p>
+                    @endif
                 </div>
             </div>
         </div>

@@ -94,10 +94,10 @@
                 @endforeach
 
                 <a
-                    href="{{ route('kasir.reservasi-manual.create', ['mode' => 'walk_in']) }}"
+                    href="{{ route('kasir.meja.index') }}"
                     class="btn btn-sm btn-myci-outline mt-2"
                 >
-                    Buka daftar meja
+                    Buka Status Meja
                 </a>
             </div>
         @endif

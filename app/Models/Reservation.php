@@ -408,12 +408,29 @@ class Reservation extends Model
     {
         return match ($this->status) {
             self::STATUS_PENDING_PAYMENT => 'Menunggu Pembayaran',
-            self::STATUS_ACCEPTED => 'Dikonfirmasi',
+            self::STATUS_ACCEPTED => (float) $this->paid_amount > 0 ? 'DP' : 'Aktif',
             self::STATUS_EXPIRED => 'Kedaluwarsa',
             self::STATUS_CANCELLED => 'Dibatalkan',
-            self::STATUS_COMPLETED => 'Selesai',
+            self::STATUS_COMPLETED => $this->hasFinishedSchedule() ? 'Selesai' : 'Lunas',
             default => ucfirst((string) $this->status),
         };
+    }
+
+    public function hasFinishedSchedule(): bool
+    {
+        if ($this->isWalkIn()) {
+            return true;
+        }
+
+        $start = \Illuminate\Support\Carbon::parse(
+            $this->reservation_date->format('Y-m-d') . ' ' . $this->reservation_time
+        );
+
+        $end = $start->copy()->addMinutes(
+            \App\Services\PengecekKetersediaanMeja::RESERVATION_DURATION_MINUTES
+        );
+
+        return now()->gte($end);
     }
 
     public function formattedTotalAmount(): string

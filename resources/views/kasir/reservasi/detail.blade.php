@@ -6,18 +6,14 @@
 @section('content')
 
 @php
-$statusLabel = match ($reservation->status) {
-'accepted' => 'Aktif',
-'completed' => 'Selesai',
-'cancelled' => 'Dibatalkan',
-default => ucfirst($reservation->status),
-};
+$statusLabel = $reservation->statusLabel();
 
-$statusClass = match ($reservation->status) {
-'accepted' => 'bg-warning text-dark',
-'completed' => 'bg-success',
-'cancelled' => 'bg-danger',
-default => 'bg-secondary',
+$statusClass = match ($statusLabel) {
+    'DP', 'Aktif' => 'bg-warning text-dark',
+    'Lunas' => 'bg-info text-dark',
+    'Selesai' => 'bg-success',
+    'Dibatalkan' => 'bg-danger',
+    default => 'bg-secondary',
 };
 @endphp
 
@@ -403,7 +399,7 @@ default => 'bg-secondary',
                         action="{{ route('kasir.reservasi.pelunasan', $reservation) }}"
                         method="POST"
                         class="mb-4"
-                        onsubmit="return confirm('Proses pelunasan reservasi ini? Status akan berubah menjadi selesai.');">
+                        onsubmit="return confirm('Proses pelunasan reservasi ini? Status akan berubah Diverifikasi oleh pelanggan.');">
                         @csrf
 
                         <h6 class="fw-bold mb-3" style="color: var(--myci-brown);">
@@ -495,7 +491,7 @@ default => 'bg-secondary',
                                 required>
 
                             <label class="form-check-label" for="whatsapp_confirmed">
-                                Diverifiaksi oleh pelanggan
+                                Diverifikasi oleh pelanggan
                             </label>
                         </div>
 

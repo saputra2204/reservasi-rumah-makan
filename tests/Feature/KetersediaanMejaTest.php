@@ -32,7 +32,7 @@ class KetersediaanMejaTest extends TestCase
     {
         $table = $this->table();
 
-        // Pelanggan mulai 18:00, sekarang 20:00 (sudah 120 menit), belum dibebaskan.
+        // Pelanggan mulai 18:20, sekarang 20:00 (sudah sekitar 100 menit).
         $this->reservation($table, '18:20');
 
         $available = app(PengecekKetersediaanMeja::class)
