@@ -57,7 +57,7 @@ class KasirReservasiController extends Controller
                     ->where(function (Builder $query) use ($today): void {
                         $query
                             ->whereDate('completed_at', $today)
-                            ->orWhereDate('reservation_date', $today);
+                            ->orWhereDate('reservation_date', '>=', $today);
                     });
                     });
             })
