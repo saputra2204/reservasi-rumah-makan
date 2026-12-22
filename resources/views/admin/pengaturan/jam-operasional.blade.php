@@ -71,34 +71,71 @@
                     </div>
 
                     <div class="col-12">
-                        <label for="closed_date" class="form-label">Tutup pada Tanggal</label>
+                        <label for="weekly_closed_day" class="form-label">Libur Mingguan</label>
 
-                        <div class="input-group">
-                            <input
-                                type="date"
-                                id="closed_date"
-                                name="closed_date"
-                                class="form-control"
-                                value="{{ old('closed_date', $setting->closed_date?->toDateString()) }}">
+                        @php
+                            $hariLibur = old('weekly_closed_day', $setting->weekly_closed_day);
+                            $namaHari = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 0 => 'Minggu'];
+                        @endphp
 
+                        <select id="weekly_closed_day" name="weekly_closed_day" class="form-select">
+                            <option value="">Tidak ada (buka setiap hari)</option>
+                            @foreach ($namaHari as $nomor => $nama)
+                                <option value="{{ $nomor }}" @selected((string) $hariLibur === (string) $nomor)>
+                                    Tutup setiap hari {{ $nama }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        <small class="text-muted d-block mt-1">
+                            Hari yang dipilih otomatis tutup setiap minggu tanpa perlu diisi ulang.
+                        </small>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Tutup pada Tanggal Tertentu (libur khusus)</label>
+
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label for="closed_date" class="form-label small text-muted mb-1">Dari tanggal</label>
+                                <input
+                                    type="date"
+                                    id="closed_date"
+                                    name="closed_date"
+                                    class="form-control"
+                                    value="{{ old('closed_date', $setting->closed_date?->toDateString()) }}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="closed_until_date" class="form-label small text-muted mb-1">Sampai tanggal</label>
+                                <input
+                                    type="date"
+                                    id="closed_until_date"
+                                    name="closed_until_date"
+                                    class="form-control"
+                                    value="{{ old('closed_until_date', $setting->closed_until_date?->toDateString()) }}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-2">
                             <button
                                 type="button"
                                 class="btn btn-myci-outline"
-                                onclick="document.getElementById('closed_date').value = '{{ now('Asia/Jakarta')->toDateString() }}'">
+                                onclick="document.getElementById('closed_date').value = '{{ now('Asia/Jakarta')->toDateString() }}'; document.getElementById('closed_until_date').value = '{{ now('Asia/Jakarta')->toDateString() }}'">
                                 Tutup hari ini
                             </button>
 
                             <button
                                 type="button"
                                 class="btn btn-myci-outline"
-                                onclick="document.getElementById('closed_date').value = ''">
+                                onclick="document.getElementById('closed_date').value = ''; document.getElementById('closed_until_date').value = ''">
                                 Kosongkan
                             </button>
                         </div>
 
                         <small class="text-muted d-block mt-1">
-                            Isi dengan tanggal hari kedai tidak beroperasi. Pemesanan ditutup otomatis pada tanggal itu
-                            dan kembali normal keesokan harinya. Kosongkan jika kedai buka.
+                            Untuk libur beberapa hari berturut-turut (misalnya Lebaran), isi tanggal mulai dan tanggal akhir.
+                            Untuk satu hari saja, isi keduanya dengan tanggal yang sama. Kosongkan jika tidak ada libur khusus.
                         </small>
                     </div>
                 </div>

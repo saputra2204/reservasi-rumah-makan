@@ -28,6 +28,8 @@ class RestaurantSetting extends Model
         'opening_time',
         'closing_time',
         'closed_date',
+        'closed_until_date',
+        'weekly_closed_day',
     ];
 
     /**
@@ -43,6 +45,8 @@ class RestaurantSetting extends Model
             'payment_timeout_minutes' => 'integer',
             'cancellation_cutoff_hours' => 'integer',
             'closed_date' => 'date',
+            'closed_until_date' => 'date',
+            'weekly_closed_day' => 'integer',
         ];
     }
 
@@ -68,11 +72,32 @@ class RestaurantSetting extends Model
 
     public static function isClosedOn(?string $date): bool
     {
-        $closedDate = self::main()?->closed_date;
+        $setting = self::main();
 
-        return $closedDate !== null
-            && filled($date)
-            && $closedDate->toDateString() === $date;
+        if ($setting === null || blank($date)) {
+            return false;
+        }
+
+        $target = \Illuminate\Support\Carbon::parse($date);
+
+        // Libur mingguan: 0 = Minggu, 1 = Senin, ... 6 = Sabtu.
+        if (
+            $setting->weekly_closed_day !== null
+            && $target->dayOfWeek === (int) $setting->weekly_closed_day
+        ) {
+            return true;
+        }
+
+        // Tutup pada satu tanggal, atau rentang tanggal.
+        if ($setting->closed_date !== null) {
+            $start = $setting->closed_date->toDateString();
+            $end = ($setting->closed_until_date ?? $setting->closed_date)->toDateString();
+            $day = $target->toDateString();
+
+            return $day >= $start && $day <= $end;
+        }
+
+        return false;
     }
 
     public static function isOpenAt(string $date, string $time): bool

@@ -61,19 +61,31 @@ class AdminPengaturanController extends Controller
             'opening_time' => ['required', 'date_format:H:i'],
             'closing_time' => ['required', 'date_format:H:i', 'after:opening_time'],
             'closed_date' => ['nullable', 'date'],
+            'closed_until_date' => ['nullable', 'date', 'required_with:closed_date', 'after_or_equal:closed_date'],
+            'weekly_closed_day' => ['nullable', 'integer', 'between:0,6'],
         ], [
             'opening_time.required' => 'Jam buka wajib diisi.',
             'opening_time.date_format' => 'Format jam buka tidak valid.',
             'closing_time.required' => 'Jam tutup wajib diisi.',
             'closing_time.date_format' => 'Format jam tutup tidak valid.',
             'closing_time.after' => 'Jam tutup harus setelah jam buka.',
-            'closed_date.date' => 'Tanggal tutup tidak valid.',
+            'closed_date.date' => 'Tanggal mulai tutup tidak valid.',
+            'closed_until_date.date' => 'Tanggal akhir tutup tidak valid.',
+            'closed_until_date.required_with' => 'Tanggal akhir tutup wajib diisi jika tanggal mulai diisi.',
+            'closed_until_date.after_or_equal' => 'Tanggal akhir tutup tidak boleh sebelum tanggal mulai.',
+            'weekly_closed_day.between' => 'Hari libur mingguan tidak valid.',
         ]);
 
         $this->setting()->update([
             'opening_time' => $hours['opening_time'],
             'closing_time' => $hours['closing_time'],
             'closed_date' => $hours['closed_date'] ?? null,
+            'closed_until_date' => ! empty($hours['closed_date'])
+                ? ($hours['closed_until_date'] ?? $hours['closed_date'])
+                : null,
+            'weekly_closed_day' => isset($hours['weekly_closed_day'])
+                ? (int) $hours['weekly_closed_day']
+                : null,
         ]);
 
         return redirect()
