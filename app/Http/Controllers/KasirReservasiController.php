@@ -24,11 +24,16 @@ use Throwable;
  */
 class KasirReservasiController extends Controller
 {
-    public function index(PengecekKetersediaanMeja $tableAvailabilityChecker): View
+    public function index(Request $request, PengecekKetersediaanMeja $tableAvailabilityChecker): View
     {
         $this->kasir();
 
         $today = now('Asia/Jakarta')->toDateString();
+        $tanggal = $request->query('tanggal');
+
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $tanggal)) {
+            $tanggal = null;
+        }
 
         /*
          * Dashboard menampilkan:
@@ -61,6 +66,10 @@ class KasirReservasiController extends Controller
                     });
                     });
             })
+            ->when($tanggal, fn(Builder $query) => $query->where(function (Builder $q) use ($tanggal): void {
+                $q->where('order_type', Reservation::ORDER_TYPE_WALK_IN)
+                    ->orWhereDate('reservation_date', $tanggal);
+            }))
             ->with([
                 'restaurantTables:id,table_number,capacity',
 
@@ -172,6 +181,7 @@ class KasirReservasiController extends Controller
             'kasir.dashboard',
             compact(
                 'reservations',
+                'tanggal',
                 'walkIns',
                 'reservationList',
                 'reservationStats',

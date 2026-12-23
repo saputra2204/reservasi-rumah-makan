@@ -436,14 +436,17 @@
 
                         <hr class="my-4">
 
-                                                {{-- KEBIJAKAN --}}
                         <div class="reservation-disclaimer mb-4">
-                            <strong>Kebijakan Pembatalan:</strong>
+                            <strong>Syarat dan Ketentuan Pembatalan:</strong>
 
-                            pembatalan reservasi hanya dapat dilakukan melalui
-                            Kasir MYCI. Pelanggan wajib menghubungi Kasir untuk
-                            pembatalan. Pembayaran dikembalikan 100% jika
-                            pembatalan memenuhi batas waktu yang ditetapkan.
+                            pembatalan hanya dapat dilakukan melalui Kasir MYCI
+                            paling lambat
+                            <strong>{{ \App\Models\RestaurantSetting::main()?->cancellation_cutoff_hours ?? \App\Services\KebijakanPembayaran::DEFAULT_CANCELLATION_CUTOFF_HOURS }} jam</strong>
+                            sebelum jadwal reservasi. Jika dibatalkan dalam batas
+                            waktu tersebut, pembayaran dikembalikan 100%. Jika
+                            melewati batas waktu, pembayaran lunas
+                            dan DP tidak dikembalikan. Dengan melanjutkan
+                            pembayaran, Anda menyetujui ketentuan ini.
                         </div>
 
                         <div id="orderSummary" class="border rounded-3 p-3 mb-4 d-none">

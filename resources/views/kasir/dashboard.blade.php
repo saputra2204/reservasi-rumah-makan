@@ -129,6 +129,26 @@
                 <p class="text-muted mb-0">
                     {{ $section["description"] }}
                 </p>
+
+                @if ($section['title'] === 'Reservasi')
+                    <form method="GET" action="{{ url()->current() }}" class="d-flex flex-wrap align-items-end gap-2 mt-3">
+                        <div>
+                            <label for="filterTanggal" class="form-label small text-muted mb-1">Lihat tanggal</label>
+                            <input
+                                type="date"
+                                id="filterTanggal"
+                                name="tanggal"
+                                class="form-control"
+                                value="{{ $tanggal }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-myci-primary">Tampilkan</button>
+
+                        @if ($tanggal)
+                            <a href="{{ url()->current() }}" class="btn btn-myci-outline">Semua tanggal</a>
+                        @endif
+                    </form>
+                @endif
             </div>
 
             @if ($section['rows']->isEmpty())
@@ -350,6 +370,7 @@
 
     async function refresh() {
         if (busy || document.hidden) return;
+        if (document.activeElement && document.activeElement.id === 'filterTanggal') return;
         busy = true;
 
         const controller = new AbortController();
@@ -380,7 +401,17 @@
 
             if (fresh.innerHTML.trim() !== live.innerHTML.trim()) {
                 const before = countRows(live);
+                const prevFilter = document.getElementById('filterTanggal');
+                const keepValue = prevFilter ? prevFilter.value : null;
+                const keepFocus = prevFilter && document.activeElement === prevFilter;
+
                 live.innerHTML = fresh.innerHTML;
+
+                const nextFilter = document.getElementById('filterTanggal');
+                if (nextFilter && keepValue !== null) {
+                    nextFilter.value = keepValue;
+                    if (keepFocus) nextFilter.focus();
+                }
 
                 if (countRows(live) > before) {
                     showToast('Pesanan baru masuk.');
@@ -398,6 +429,48 @@
     }
 
     setInterval(refresh, INTERVAL);
+        async function loadFilter(url) {
+        try {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' },
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const fresh = doc.getElementById('kasirLive');
+
+            if (!fresh) {
+                window.location.href = url;
+                return;
+            }
+
+            live.innerHTML = fresh.innerHTML;
+            window.history.replaceState(null, '', url);
+        } catch (error) {
+            window.location.href = url;
+        }
+    }
+
+    live.addEventListener('submit', function (event) {
+        const form = event.target.closest('form');
+        if (!form || !form.querySelector('#filterTanggal')) return;
+
+        event.preventDefault();
+
+        const tanggal = form.querySelector('#filterTanggal').value;
+        loadFilter(form.action + (tanggal ? '?tanggal=' + encodeURIComponent(tanggal) : ''));
+    });
+
+    live.addEventListener('click', function (event) {
+        const link = event.target.closest('a');
+        if (!link || !link.closest('form')) return;
+
+        event.preventDefault();
+        loadFilter(link.href);
+    });
 
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) refresh();
