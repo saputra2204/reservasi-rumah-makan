@@ -8,6 +8,7 @@ use App\Models\RestaurantSetting;
 use App\Models\RestaurantTable;
 use App\Services\PembuatReservasi;
 use App\Services\PengecekKetersediaanMeja;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Throwable;
@@ -76,6 +77,7 @@ class HalamanPublikController extends Controller
     ) {
         $table = RestaurantTable::query()
             ->available()
+            ->active()
             ->find((int) $request->query('meja'));
 
         if (! $table) {
@@ -114,7 +116,11 @@ class HalamanPublikController extends Controller
         }
         
         $validated = $request->validate([
-            'table_id' => ['required', 'integer', 'exists:restaurant_tables,id'],
+            'table_id' => [
+                'required',
+                'integer',
+                Rule::exists('restaurant_tables', 'id')->where('is_active', true),
+            ],
             'items' => ['required', 'array'],
             'items.*.menu_id' => ['nullable', 'integer', 'exists:menus,id'],
             'items.*.quantity' => ['nullable', 'integer', 'min:1', 'max:50'],

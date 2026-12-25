@@ -24,6 +24,7 @@ class RestaurantTable extends Model
         'table_number',
         'capacity',
         'status',
+        'is_active',
     ];
 
     /**
@@ -36,6 +37,7 @@ class RestaurantTable extends Model
         return [
             'table_number' => 'integer',
             'capacity' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -52,6 +54,16 @@ class RestaurantTable extends Model
             'restaurant_table_id',
             'reservation_id'
         )->withTimestamps();
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->is_active === true;
     }
 
     public function scopeAvailable(Builder $query): Builder

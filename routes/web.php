@@ -214,6 +214,11 @@ Route::middleware('auth')->group(function () {
         [AdminMejaController::class, 'update']
     )->name('admin.meja.update');
 
+    Route::patch(
+        '/admin/meja/{restaurantTable}/toggle',
+        [AdminMejaController::class, 'toggleActive']
+    )->name('admin.meja.toggle');
+
 
     /*
     |--------------------------------------------------------------------------

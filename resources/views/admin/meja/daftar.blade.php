@@ -49,6 +49,7 @@
                             <th>Nomor Meja</th>
                             <th>Kapasitas</th>
                             <th>Total Riwayat Reservasi</th>
+                            <th>Status</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -68,12 +69,36 @@
                                 {{ $table->reservations_count }} reservasi
                             </td>
 
+                            <td>
+                                @if ($table->isActive())
+                                <span class="badge bg-success">Aktif</span>
+                                @else
+                                <span class="badge bg-secondary">Nonaktif</span>
+                                @endif
+                            </td>
+
                             <td class="text-end">
-                                <a
-                                href="{{ route('admin.meja.edit', $table) }}"
-                                    class="btn btn-sm btn-myci-outline">
-                                    Edit
-                                </a>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a
+                                        href="{{ route('admin.meja.edit', $table) }}"
+                                        class="btn btn-sm btn-myci-outline">
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        action="{{ route('admin.meja.toggle', $table) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Ubah status meja ini?');">
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm {{ $table->isActive() ? 'btn-outline-secondary' : 'btn-outline-success' }}">
+                                            {{ $table->isActive() ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
 
                         </tr>

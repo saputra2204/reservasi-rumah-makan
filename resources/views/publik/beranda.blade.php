@@ -19,7 +19,7 @@ $myciWhatsappNumber = '6282335952330';
             </span>
 
             <h1 class="mb-4">
-                Makan Enak, Reservasi Lebih Mudah.
+                Makan nyaman, lah pasti makan di MYCI
             </h1>
 
             <p class="lead mb-4">

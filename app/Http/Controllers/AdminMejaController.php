@@ -95,6 +95,21 @@ class AdminMejaController extends Controller
             ->route('admin.meja.index')
             ->with('success', 'Meja berhasil diperbarui.');
     }
+
+    public function toggleActive(RestaurantTable $restaurantTable): RedirectResponse
+    {
+        $this->admin();
+
+        $restaurantTable->update([
+            'is_active' => ! $restaurantTable->isActive(),
+        ]);
+
+        return redirect()
+            ->route('admin.meja.index')
+            ->with('success', $restaurantTable->is_active
+                ? 'Meja berhasil diaktifkan.'
+                : 'Meja berhasil dinonaktifkan.');
+    }
     
     private function admin(): User
     {

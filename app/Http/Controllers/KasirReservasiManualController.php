@@ -108,6 +108,7 @@ class KasirReservasiManualController extends Controller
         )
             ? RestaurantTable::query()
             ->available()
+            ->active()
             ->orderBy('table_number')
             ->get()
             : $tables;
@@ -437,6 +438,7 @@ class KasirReservasiManualController extends Controller
 
         $tables = RestaurantTable::query()
             ->available()
+            ->active()
             ->orderBy('table_number')
             ->get();
 

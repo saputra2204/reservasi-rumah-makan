@@ -139,6 +139,7 @@
                                 id="filterTanggal"
                                 name="tanggal"
                                 class="form-control"
+                                min="{{ now('Asia/Jakarta')->toDateString() }}"
                                 value="{{ $tanggal }}">
                         </div>
 

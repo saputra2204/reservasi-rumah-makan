@@ -52,6 +52,16 @@ class PengecekKetersediaanMeja
             );
         }
 
+        $nonaktif = $tables->filter(
+            fn(RestaurantTable $table) => ! $table->isActive()
+        );
+
+        if ($nonaktif->isNotEmpty()) {
+            throw new InvalidArgumentException(
+                'Meja ' . $nonaktif->pluck('table_number')->implode(', ') . ' sedang tidak dapat dipakai.'
+            );
+        }
+
         $inactive = $tables->filter(
             fn(RestaurantTable $table) =>
             ! $table->isAvailable()
@@ -108,6 +118,7 @@ class PengecekKetersediaanMeja
 
         $tables = RestaurantTable::query()
             ->available()
+            ->active()
             ->orderBy('table_number')
             ->get();
 
